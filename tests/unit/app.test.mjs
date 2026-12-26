@@ -8,7 +8,13 @@ import { fileURLToPath } from 'node:url';
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const html = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(appDir, 'styles.css'), 'utf8');
-const js = fs.readFileSync(path.join(appDir, 'app.js'), 'utf8');
+const scriptFiles = [
+  'js/i18n.js', 'js/core.js', 'js/app-ui.js', 'js/incentive.js',
+  'js/avatar.js', 'js/quick-sound.js', 'js/main.js'
+];
+const js = scriptFiles
+  .map((file) => fs.readFileSync(path.join(appDir, file), 'utf8'))
+  .join('\n');
 
 class ElementStub {
   constructor(tag = 'div', id = '') {
@@ -104,13 +110,15 @@ function loadApp() {
   parseLocalDate, formatLocalDate, getSalaryMonth, escapeHtml,
   normalizeBackupData, getMonthlyStats, getCycleRange,
   IncentiveBonusEngine, resolveDayType, taiwanNationalHolidaySet,
+  sanitizeMediaBackup, HOLIDAY_DATA_THROUGH_YEAR,
+  deleteRecord, undoDelete, getRecords: () => records,
   setState: (nextRecords, nextConfigs) => {
     records = nextRecords;
     monthlyConfigs = nextConfigs;
     invalidateConfigCache();
     invalidateRatesCache();
   }
-};`, context, { filename: 'app.js' });
+};`, context, { filename: 'js-modules.js' });
   return context.__api;
 }
 
@@ -131,7 +139,9 @@ const decemberConfig = {
 
 test('split files are linked and contain no inline script, style, or handlers', () => {
   assert.match(html, /<link rel="stylesheet" href="\.\/styles\.css">/);
-  assert.match(html, /<script src="\.\/app\.js" defer><\/script>/);
+  const loadedScripts = [...html.matchAll(/<script src="\.\/([^"]+)" defer><\/script>/g)]
+    .map((match) => match[1]);
+  assert.deepEqual(loadedScripts, scriptFiles);
   assert.doesNotMatch(html, /<style[\s>]/);
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/);
   assert.doesNotMatch(html, /\bon(?:click|input|change)=/);
@@ -147,7 +157,7 @@ test('CSP allows only same-origin scripts', () => {
   assert.match(csp, /base-uri 'self'/);
 });
 
-test('HTML IDs are unique and every declarative event is bound in app.js', () => {
+test('HTML IDs are unique and every declarative event is bound in the JS modules', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length);
 
@@ -261,4 +271,92 @@ test('short-month cycle starts clamp instead of overflowing', () => {
     }).startStr,
     '2026-02-28'
   );
+});
+
+
+test('deleted records can be restored with undo', () => {
+  api.setState([
+    { id: 1, date: '2026-12-01', salaryMonth: '2026-12', mainType: '加班', subType: '工作日', hours: 2.5 },
+    { id: 2, date: '2026-12-02', salaryMonth: '2026-12', mainType: '請假', subType: '病假', hours: 8 }
+  ], decemberConfig);
+
+  api.deleteRecord(1);
+  assert.deepEqual(api.getRecords().map((record) => record.id), [2]);
+
+  api.undoDelete();
+  assert.deepEqual(api.getRecords().map((record) => record.id), [1, 2]);
+  assert.equal(api.getRecords()[0].hours, 2.5);
+});
+
+test('media backup validation accepts only bounded image/video/audio data URLs', () => {
+  const media = api.sanitizeMediaBackup({
+    avatar: {
+      dataUrl: 'data:image/png;base64,iVBORw0KGgo=',
+      type: 'image/png',
+      transform: { x: 999, y: -999, scale: 99 }
+    },
+    quickSound: {
+      dataUrl: 'data:audio/mpeg;base64,SUQzAw==',
+      name: 'ding.mp3'
+    }
+  });
+  assert.equal(media.avatar.type, 'image/png');
+  assert.deepEqual(
+    { ...media.avatar.transform },
+    { x: 150, y: -150, scale: 3 }
+  );
+  assert.equal(media.quickSound.name, 'ding.mp3');
+
+  assert.equal(api.sanitizeMediaBackup({
+    avatar: { dataUrl: 'data:text/html;base64,PHNjcmlwdD4=' },
+    quickSound: { dataUrl: 'https://example.com/sound.mp3' }
+  }), null);
+
+  const normalized = api.normalizeBackupData({
+    records: [],
+    media: {
+      avatar: { dataUrl: 'data:image/png;base64,iVBORw0KGgo=', type: 'image/png' }
+    }
+  });
+  assert.ok(normalized.media.avatar);
+});
+
+test('holiday coverage year is derived from the holiday list', () => {
+  assert.equal(api.HOLIDAY_DATA_THROUGH_YEAR, 2027);
+  assert.match(html, /id="holidayCoverageWarning"/);
+});
+
+test('dark theme surfaces are layered and text contrast stays readable', () => {
+  const darkBlock = css.match(/body\.pro-mode\.dark-mode \{([\s\S]*?)\n        \}/)?.[1] || '';
+  const token = (name) => darkBlock.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const luminance = (hex) => {
+    const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (foreground, background) => {
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+
+  const surfaces = ['--bg-page', '--surface-0', '--surface-1', '--surface-2', '--surface-3']
+    .map((name) => token(name));
+  assert.ok(surfaces.every(Boolean));
+  for (let i = 1; i < surfaces.length; i++) {
+    assert.ok(
+      luminance(surfaces[i]) > luminance(surfaces[i - 1]),
+      `${surfaces[i]} should be lighter than ${surfaces[i - 1]}`
+    );
+  }
+
+  const textTokens = ['--text-strong', '--text-color', '--text-secondary', '--text-muted'];
+  for (const surface of surfaces.slice(1)) {
+    for (const name of textTokens) {
+      assert.ok(
+        contrast(token(name), surface) >= 4.5,
+        `${name} on ${surface} should meet 4.5:1 contrast`
+      );
+    }
+  }
+  assert.ok(contrast(token('--text-strong'), token('--surface-inset')) >= 7);
 });

@@ -192,3 +192,90 @@ test('mobile layout does not overflow horizontally', async ({ page }) => {
   }));
   expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1);
 });
+
+test('deleted record can be restored from the undo toast', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+  await chooseDecember(page);
+  await setRecordDate(page, '2026-12-01');
+  await page.locator('#recordHours').fill('2.5');
+  await page.locator('#btnAddRecord').click();
+  await expect(page.locator('#recordTableBody tr')).toHaveCount(1);
+
+  await page.locator('#recordTableBody .btn-small-del').click();
+  await expect(page.locator('#recordTableBody tr')).toHaveCount(0);
+  await expect(page.locator('#undoToast')).toBeVisible();
+
+  await page.locator('#btnUndoDelete').click();
+  await expect(page.locator('#recordTableBody tr')).toHaveCount(1);
+  await expect(page.locator('#dashOT')).toHaveText('+$ 703');
+});
+
+test('warns when viewing a year beyond holiday data coverage', async ({ page }) => {
+  const data = structuredClone(baseSeed);
+  data.monthlyConfigs['2028-01'] = structuredClone(data.monthlyConfigs['2026-12']);
+  await seed(page, { data });
+  await page.goto('/');
+  await page.locator('#filterMonth').selectOption('2028-01');
+
+  await expect(page.locator('#holidayCoverageWarning')).toBeVisible();
+  await expect(page.locator('#holidayCoverageWarning')).toContainText('2027');
+});
+
+test('complete backup restores avatar and quick sound without storing media in localStorage', async ({ page }) => {
+  await seed(page);
+  page.on('dialog', async (dialog) => dialog.accept());
+  await page.goto('/');
+
+  const backup = structuredClone(baseSeed);
+  backup.version = 2;
+  backup.media = {
+    avatar: {
+      dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      type: 'image/png',
+      transform: { x: 0, y: 0, scale: 1 }
+    },
+    quickSound: {
+      dataUrl: 'data:audio/mpeg;base64,SUQzAwAAAAAA',
+      name: 'ding.mp3'
+    }
+  };
+
+  await Promise.all([
+    page.waitForNavigation(),
+    page.locator('#importFileInput').setInputFiles({
+      name: 'complete-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup))
+    })
+  ]);
+
+  await expect(page.locator('#quickSoundStatus')).toHaveText('ding.mp3');
+  await expect(page.locator('#avatarImg')).toHaveAttribute('src', /^blob:/);
+  const stored = await page.evaluate(() => localStorage.getItem('salaryApp_DynamicMonth_Data'));
+  expect(stored).not.toContain('data:image');
+  expect(stored).not.toContain('data:audio');
+});
+
+test('dark theme uses distinct layered surfaces', async ({ page }) => {
+  await seed(page, { pro: true });
+  await page.goto('/');
+
+  const surfaces = await page.evaluate(() => {
+    const background = (selector) => getComputedStyle(document.querySelector(selector)).backgroundColor;
+    return {
+      body: getComputedStyle(document.body).backgroundColor,
+      container: background('.container'),
+      section: background('.filter-box'),
+      card: background('.card'),
+      nested: background('.main-type-switch-bar'),
+      input: background('#baseSalary'),
+      colorScheme: getComputedStyle(document.body).colorScheme
+    };
+  });
+
+  expect(new Set(Object.values(surfaces).slice(0, 6)).size).toBeGreaterThanOrEqual(5);
+  expect(surfaces.input).not.toBe(surfaces.card);
+  expect(surfaces.colorScheme).toBe('dark');
+  await expect(page.locator('#btnDarkMode')).toHaveAttribute('aria-pressed', 'true');
+});

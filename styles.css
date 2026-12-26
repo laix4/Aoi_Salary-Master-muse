@@ -1,4 +1,4 @@
-/* Phase 2 split version: all application styles. */
+/* Phase 3: all application styles. */
         /* 全局防破版與盒模型重置 */
         *, *::before, *::after { box-sizing: border-box; }
         
@@ -1895,31 +1895,98 @@
         }
         .btn-dark-toggle:active { transform: scale(0.92); }
 
-        /* ================= PRO 模式專屬深色主題 ================= */
+        /* ================= PRO 模式專屬深色主題 =================
+           層次原則：頁面最暗，容器、區塊、卡片、巢狀面板逐層變亮；
+           輸入框反過來做成凹陷面，靠較強邊框與內陰影和卡片分開。
+           文字分強／一般／次要／弱化四級，不再全部同一個亮度。 */
         body.pro-mode.dark-mode {
-            --primary-color: #8b6fc4;
-            --primary-hover: #a084dc;
-            --primary-light: rgba(139, 111, 196, 0.2);
-            --dashboard-bg: #241c38;
-            --secondary-color: #211e30;
-            --border-color: #36314d;
-            --text-color: #f1f5f9;
-            --text-muted: #a6a2bd;
-            --trend-up-bg: rgba(255, 127, 80, 0.16);
-            --trend-down-bg: rgba(46, 204, 113, 0.16);
-            --trend-down-border: rgba(46, 204, 113, 0.35);
-            background-color: #0f0e17;
+            --primary-color: #b79ced;
+            --primary-hover: #cbb7ff;
+            --primary-strong: #7c5cbf;
+            --primary-light: rgba(183, 156, 237, 0.16);
+            /* 這個變數同時被用作標題／金額文字色；儀表板背景另外覆寫。 */
+            --dashboard-bg: #d8c9ff;
+            --secondary-color: #28223d;
+            --border-color: #453b66;
+            --border-subtle: #342d4f;
+            --border-strong: #5d4f87;
+            --text-color: #ece6f7;
+            --text-strong: #fbf8ff;
+            --text-secondary: #cdc2e2;
+            --text-muted: #aca1c4;
+            --danger-color: #ff9a70;
+            --success-color: #5eeaa0;
+            --warning-color: #ffc46b;
+            --night-color: #d0a2ff;
+            --bg-page: #0d0b14;
+            --surface-0: #171423;
+            --surface-1: #201b31;
+            --surface-2: #28223d;
+            --surface-3: #332b4d;
+            --surface-inset: #171325;
+            --surface-hover: #3a3157;
+            --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            --shadow-raised: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            --trend-up-bg: rgba(255, 154, 112, 0.16);
+            --trend-up-text: #ffb08c;
+            --trend-up-border: rgba(255, 154, 112, 0.45);
+            --trend-down-bg: rgba(94, 234, 160, 0.14);
+            --trend-down-text: #6ff0aa;
+            --trend-down-border: rgba(94, 234, 160, 0.4);
+            background:
+                radial-gradient(1100px 520px at 50% -180px, rgba(124, 92, 191, 0.28), transparent 68%),
+                var(--bg-page);
             color: var(--text-color);
             color-scheme: dark;
         }
+
+        body.pro-mode.dark-mode,
+        body.pro-mode.dark-mode .container,
+        body.pro-mode.dark-mode .card,
+        body.pro-mode.dark-mode .filter-box,
+        body.pro-mode.dark-mode .incentive-card,
+        body.pro-mode.dark-mode input,
+        body.pro-mode.dark-mode select {
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body.pro-mode.dark-mode,
+            body.pro-mode.dark-mode .container,
+            body.pro-mode.dark-mode .card,
+            body.pro-mode.dark-mode .filter-box,
+            body.pro-mode.dark-mode .incentive-card,
+            body.pro-mode.dark-mode input,
+            body.pro-mode.dark-mode select { transition: none; }
+        }
+
+        /* ---- 第一層：主容器 ---- */
         body.pro-mode.dark-mode .container {
-            background: #181624;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #1a1629 0%, var(--surface-0) 220px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
+        body.pro-mode.dark-mode .header-section {
+            border-bottom-color: rgba(183, 156, 237, 0.45);
+        }
+        body.pro-mode.dark-mode .designer-tag {
+            background: var(--surface-3);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        body.pro-mode.dark-mode .pro-badge-label { color: var(--text-muted); }
+        body.pro-mode.dark-mode .btn-lang {
+            color: var(--primary-hover);
+            border-color: var(--border-strong);
+            background: rgba(51, 43, 77, 0.55);
+        }
+        body.pro-mode.dark-mode .btn-lang:hover { background: var(--surface-hover); }
         body.pro-mode.dark-mode .btn-dark-toggle {
-            background: rgba(160, 132, 220, 0.2);
-            border-color: rgba(160, 132, 220, 0.5);
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
         }
+
+        /* ---- 文字階層 ---- */
         body.pro-mode.dark-mode .editable-title,
         body.pro-mode.dark-mode h3,
         body.pro-mode.dark-mode .incentive-title-wrap h3,
@@ -1927,60 +1994,129 @@
         body.pro-mode.dark-mode .cloud-section h4,
         body.pro-mode.dark-mode .crop-modal-title,
         body.pro-mode.dark-mode .quick-toggle-header,
-        body.pro-mode.dark-mode .name-input { color: #e9e4f5; }
-
+        body.pro-mode.dark-mode .name-input {
+            color: var(--text-strong);
+        }
+        body.pro-mode.dark-mode h3 { letter-spacing: 0.02em; }
+        body.pro-mode.dark-mode .editable-title:hover,
+        body.pro-mode.dark-mode .editable-title:focus {
+            border-color: var(--border-strong);
+            background: rgba(183, 156, 237, 0.08);
+        }
         body.pro-mode.dark-mode label,
         body.pro-mode.dark-mode .form-group label,
-        body.pro-mode.dark-mode .rate-grid label,
-        body.pro-mode.dark-mode .summary-row span,
-        body.pro-mode.dark-mode .summary-row strong,
         body.pro-mode.dark-mode .inc-field-row label,
-        body.pro-mode.dark-mode .inc-tier-row span,
         body.pro-mode.dark-mode .quick-name-row label,
-        body.pro-mode.dark-mode .quick-sound-top label,
+        body.pro-mode.dark-mode .quick-sound-top label {
+            color: var(--text-secondary) !important;
+        }
+        body.pro-mode.dark-mode .rate-grid label,
+        body.pro-mode.dark-mode .inc-tier-row span,
         body.pro-mode.dark-mode .incentive-box .ib-label,
-        body.pro-mode.dark-mode .incentive-box .ib-amount,
+        body.pro-mode.dark-mode .trend-indicator-title,
+        body.pro-mode.dark-mode .chart-label,
+        body.pro-mode.dark-mode .quick-sound-status,
+        body.pro-mode.dark-mode .edit-hint,
+        body.pro-mode.dark-mode .incentive-box .ib-sub {
+            color: var(--text-muted) !important;
+        }
+        body.pro-mode.dark-mode .summary-row span,
         body.pro-mode.dark-mode .detail-col,
         body.pro-mode.dark-mode .bar-val,
-        body.pro-mode.dark-mode .quick-add-preview .preview-val {
-            color: #e2e8f0 !important;
+        body.pro-mode.dark-mode .quick-add-preview .preview-val,
+        body.pro-mode.dark-mode .record-table td {
+            color: var(--text-color) !important;
+        }
+        body.pro-mode.dark-mode .summary-row strong,
+        body.pro-mode.dark-mode .incentive-box .ib-amount,
+        body.pro-mode.dark-mode .trend-indicator-value {
+            color: var(--text-strong) !important;
         }
         body.pro-mode.dark-mode p,
         body.pro-mode.dark-mode .cloud-section p,
         body.pro-mode.dark-mode .period-range-box,
-        body.pro-mode.dark-mode .disclaimer-box { color: var(--text-muted) !important; }
+        body.pro-mode.dark-mode .disclaimer-box {
+            color: var(--text-muted) !important;
+        }
+        body.pro-mode.dark-mode .disclaimer-box strong { color: #ff9a70; }
+        /* 覆寫 HTML 裡寫死的淺色模式文字色 */
+        body.pro-mode.dark-mode [style*="color: #333"],
+        body.pro-mode.dark-mode [style*="color: #444"] { color: var(--text-secondary) !important; }
+        body.pro-mode.dark-mode [style*="color: #555"],
+        body.pro-mode.dark-mode [style*="color: #666"],
+        body.pro-mode.dark-mode [style*="color: #888"],
+        body.pro-mode.dark-mode [style*="color: #999"] { color: var(--text-muted) !important; }
+        body.pro-mode.dark-mode #totalBaseDisplay { color: var(--text-strong) !important; }
+        body.pro-mode.dark-mode #hourlyRateDisplay { color: var(--warning-color) !important; }
+        body.pro-mode.dark-mode #nightHourlyRateDisplay { color: var(--night-color) !important; }
+        body.pro-mode.dark-mode .toggle-icon { color: var(--primary-color); }
 
+        /* ---- 第二層：主要區塊 ---- */
         body.pro-mode.dark-mode .filter-box,
         body.pro-mode.dark-mode .incentive-card,
         body.pro-mode.dark-mode .container > div[style*="background: #fff"],
         body.pro-mode.dark-mode .disclaimer-box {
-            background: #1f1c2e !important;
-            border-color: var(--border-color) !important;
+            background: var(--surface-1) !important;
+            border: 1px solid var(--border-subtle) !important;
+            box-shadow: var(--shadow-card);
         }
+        body.pro-mode.dark-mode .filter-box {
+            border-color: rgba(183, 156, 237, 0.42) !important;
+            background: linear-gradient(180deg, #251e3c, var(--surface-1)) !important;
+        }
+        body.pro-mode.dark-mode .cloud-section {
+            background: rgba(183, 156, 237, 0.07);
+            border-color: rgba(183, 156, 237, 0.4);
+        }
+
+        /* ---- 第三層：卡片 ---- */
         body.pro-mode.dark-mode .card,
         body.pro-mode.dark-mode .inc-settings-body {
-            background: #211e30;
-            border-color: var(--border-color);
+            background: linear-gradient(180deg, #2b2444, var(--surface-2));
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
         }
+        body.pro-mode.dark-mode .collapsible-header:hover h3,
+        body.pro-mode.dark-mode .incentive-header:hover h3 { color: #ffffff; }
+
+        /* ---- 第四層：巢狀面板與控制區 ---- */
         body.pro-mode.dark-mode .trend-indicator-card,
         body.pro-mode.dark-mode .inc-settings-group,
         body.pro-mode.dark-mode .quick-setting-box,
         body.pro-mode.dark-mode .main-type-switch-bar,
-        body.pro-mode.dark-mode .quick-add-preview {
-            background: #272338;
-            border-color: var(--border-color);
+        body.pro-mode.dark-mode .quick-add-preview,
+        body.pro-mode.dark-mode .incentive-box,
+        body.pro-mode.dark-mode .dynamic-row {
+            background: var(--surface-3) !important;
+            border: 1px solid var(--border-subtle) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
         }
+        body.pro-mode.dark-mode .incentive-box.total {
+            background: linear-gradient(145deg, rgba(124, 92, 191, 0.42), rgba(255, 154, 112, 0.16)) !important;
+            border-color: rgba(183, 156, 237, 0.55) !important;
+        }
+        body.pro-mode.dark-mode .incentive-box.total .ib-amount { color: #ffffff !important; }
         body.pro-mode.dark-mode .period-range-box,
         body.pro-mode.dark-mode .toggle-switch-group {
-            background: #272338 !important;
-            border-color: #3d3657 !important;
+            background: rgba(51, 43, 77, 0.72) !important;
+            border-color: var(--border-color) !important;
         }
         body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label {
-            background: #272338;
-            color: #e9e4f5;
-            border-color: var(--border-color);
+            background: var(--surface-3);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
         }
+        body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-strong);
+            color: var(--text-strong);
+        }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-side { color: var(--text-muted); }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-ot.active { color: var(--primary-hover); }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-leave.active { color: var(--danger-color); }
+        body.pro-mode.dark-mode .quick-add-preview .preview-sep { color: var(--text-muted); }
 
+        /* ---- 輸入框：凹陷面 ---- */
         body.pro-mode.dark-mode input[type="number"],
         body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input),
         body.pro-mode.dark-mode input[type="date"],
@@ -1988,77 +2124,255 @@
         body.pro-mode.dark-mode .inline-hour-edit,
         body.pro-mode.dark-mode .inline-day-edit,
         body.pro-mode.dark-mode .inc-input {
-            background-color: #2b2740 !important;
-            color: #f8fafc !important;
-            -webkit-text-fill-color: #f8fafc !important;
-            border-color: #423b5e !important;
+            background-color: var(--surface-inset) !important;
+            color: var(--text-strong) !important;
+            -webkit-text-fill-color: var(--text-strong) !important;
+            border: 1px solid var(--border-strong) !important;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38);
+        }
+        body.pro-mode.dark-mode input::placeholder,
+        body.pro-mode.dark-mode .name-input::placeholder {
+            color: #8f84ad !important;
+            -webkit-text-fill-color: #8f84ad !important;
+            opacity: 1;
+        }
+        body.pro-mode.dark-mode input[type="number"]:hover,
+        body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input):hover,
+        body.pro-mode.dark-mode input[type="date"]:hover,
+        body.pro-mode.dark-mode select:hover,
+        body.pro-mode.dark-mode .inc-input:hover {
+            border-color: #7463a3 !important;
+        }
+        body.pro-mode.dark-mode input[type="number"]:focus,
+        body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input):focus,
+        body.pro-mode.dark-mode input[type="date"]:focus,
+        body.pro-mode.dark-mode select:focus,
+        body.pro-mode.dark-mode .inline-hour-edit:focus,
+        body.pro-mode.dark-mode .inline-day-edit:focus,
+        body.pro-mode.dark-mode .inc-input:focus {
+            border-color: var(--primary-color) !important;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38), 0 0 0 3px rgba(183, 156, 237, 0.28) !important;
+            outline: none;
         }
         body.pro-mode.dark-mode .dynamic-row input:disabled {
-            background-color: #191626 !important;
-            color: #8b86a3 !important;
-            -webkit-text-fill-color: #8b86a3 !important;
+            background-color: #120f1d !important;
+            color: #7e7598 !important;
+            -webkit-text-fill-color: #7e7598 !important;
+            border-color: var(--border-subtle) !important;
+            box-shadow: none;
         }
+        body.pro-mode.dark-mode .inline-day-edit { color: var(--danger-color) !important; -webkit-text-fill-color: var(--danger-color) !important; }
+        body.pro-mode.dark-mode .switch-slider { background-color: #4a4068; }
+        body.pro-mode.dark-mode .switch-control input:checked + .switch-slider { background-color: var(--primary-strong); }
+        body.pro-mode.dark-mode .switch-control.switch-danger input:checked + .switch-slider { background-color: #c65a36; }
+        body.pro-mode.dark-mode .switch-control.switch-night input:checked + .switch-slider { background-color: #8b5cc7; }
+        body.pro-mode.dark-mode .pro-slider { background-color: #4a4068; }
+
+        /* ---- 按鈕 ---- */
+        body.pro-mode.dark-mode .btn-submit,
+        body.pro-mode.dark-mode .btn-export,
+        body.pro-mode.dark-mode .quick-add-btn {
+            background: linear-gradient(135deg, #8b6fc4, #6847ad);
+            color: #ffffff;
+            border: 1px solid rgba(216, 201, 255, 0.35);
+            box-shadow: 0 10px 24px rgba(72, 45, 128, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        body.pro-mode.dark-mode .btn-submit:hover,
+        body.pro-mode.dark-mode .btn-export:hover,
+        body.pro-mode.dark-mode .quick-add-btn:hover {
+            background: linear-gradient(135deg, #9d7fd6, #7552bd);
+        }
+        body.pro-mode.dark-mode .quick-add-btn.is-triggered { background: linear-gradient(135deg, #2f9e68, #207a4e); }
+        body.pro-mode.dark-mode .btn-add {
+            color: var(--primary-hover);
+            border-color: rgba(183, 156, 237, 0.62);
+            background: rgba(183, 156, 237, 0.06);
+        }
+        body.pro-mode.dark-mode .btn-add:hover { background: rgba(183, 156, 237, 0.14); }
         body.pro-mode.dark-mode .btn-import,
-        body.pro-mode.dark-mode .quick-sound-btn {
-            background: #272338;
-            color: #c4b5fd;
-            border-color: var(--primary-color);
+        body.pro-mode.dark-mode .quick-sound-btn,
+        body.pro-mode.dark-mode .btn-reset-inc {
+            background: var(--surface-3);
+            color: var(--primary-hover);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
         }
-        body.pro-mode.dark-mode .quick-del-btn { background: rgba(255, 127, 80, 0.14); }
+        body.pro-mode.dark-mode .btn-import:hover,
+        body.pro-mode.dark-mode .quick-sound-btn:hover,
+        body.pro-mode.dark-mode .btn-reset-inc:hover {
+            background: var(--surface-hover);
+            color: #ffffff;
+        }
+        body.pro-mode.dark-mode .quick-sound-btn.danger,
+        body.pro-mode.dark-mode .quick-del-btn {
+            background: rgba(255, 154, 112, 0.14);
+            color: #ffb08c;
+            border-color: rgba(255, 154, 112, 0.5);
+        }
+        body.pro-mode.dark-mode .btn-small-del {
+            background: #b34a2b;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        body.pro-mode.dark-mode .btn-small-del:hover { background: #d96a42; }
 
+        /* ---- 儀表板：獨立的深紫漸層，不和卡片混在一起 ---- */
+        body.pro-mode.dark-mode .summary-dashboard {
+            background: linear-gradient(145deg, #342a56 0%, #241c40 58%, #1d1733 100%);
+            border: 1px solid rgba(183, 156, 237, 0.42);
+            box-shadow: var(--shadow-raised);
+        }
+        body.pro-mode.dark-mode .dashboard-item {
+            background: rgba(255, 255, 255, 0.065);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .dashboard-item .title { color: #c9bfe0; }
+        body.pro-mode.dark-mode .dashboard-item .value { color: var(--text-strong); }
+        body.pro-mode.dark-mode .dashboard-item .val-plus { color: var(--success-color); }
+        body.pro-mode.dark-mode .dashboard-item .val-minus { color: var(--danger-color); }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            background: linear-gradient(135deg, #8b6fc4, #6847ad);
+            border-color: rgba(255, 196, 107, 0.55);
+            box-shadow: 0 12px 28px rgba(72, 45, 128, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        body.pro-mode.dark-mode .dashboard-item.final .title { color: #efe8ff; }
+
+        /* ---- 月曆 ---- */
         body.pro-mode.dark-mode .calendar-container {
-            background: #1b1828;
-            border-color: var(--border-color);
+            background: var(--surface-1);
+            border-color: var(--border-subtle);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
-        body.pro-mode.dark-mode .calendar-header { background: #2a2440; color: #e9e4f5; }
-        body.pro-mode.dark-mode .calendar-cell { background: #1f1c2e; border-color: #2f2a44; }
-        body.pro-mode.dark-mode .cal-out-of-range { background: #161421; }
-        body.pro-mode.dark-mode .calendar-date { color: #b4b0cc; }
-        body.pro-mode.dark-mode .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover,
-        body.pro-mode.dark-mode .calendar-cell.cal-selected { background-color: rgba(255, 127, 80, 0.16); }
-        body.pro-mode.dark-mode .calendar-cell.edit-mode-on:hover { background-color: rgba(255, 127, 80, 0.24); }
-        body.pro-mode.dark-mode .cal-ot { background: rgba(46, 204, 113, 0.18); color: #4ade80; }
-        body.pro-mode.dark-mode .cal-leave { background: rgba(255, 127, 80, 0.2); color: #ff946b; }
-        body.pro-mode.dark-mode .cal-leave-special { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+        body.pro-mode.dark-mode .calendar-header {
+            background: var(--surface-3);
+            color: var(--text-secondary);
+        }
+        body.pro-mode.dark-mode .calendar-header div { border-bottom-color: var(--border-color); }
+        body.pro-mode.dark-mode .calendar-cell {
+            background: var(--surface-2);
+            border-right-color: var(--border-subtle);
+            border-bottom-color: var(--border-subtle);
+        }
+        body.pro-mode.dark-mode .cal-out-of-range { background: #1a1629; }
+        body.pro-mode.dark-mode .cal-out-of-range .calendar-date { color: #6f648c; }
+        body.pro-mode.dark-mode .calendar-date { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            background-color: var(--surface-hover);
+        }
+        body.pro-mode.dark-mode .calendar-cell.cal-selected {
+            background-color: rgba(255, 154, 112, 0.18);
+            box-shadow: inset 0 0 0 2px var(--danger-color);
+        }
+        body.pro-mode.dark-mode .calendar-cell.edit-mode-on { border-color: rgba(255, 154, 112, 0.72); }
+        body.pro-mode.dark-mode .calendar-cell.edit-mode-on:hover { background-color: rgba(255, 154, 112, 0.24); }
+        body.pro-mode.dark-mode .calendar-cell:focus-visible {
+            background-color: rgba(255, 154, 112, 0.2);
+            box-shadow: inset 0 0 0 3px var(--danger-color);
+        }
+        body.pro-mode.dark-mode .dt-rest { background: #2f9e68; }
+        body.pro-mode.dark-mode .dt-regular { background: #b34a2b; }
+        body.pro-mode.dark-mode .dt-national { background: #c0392b; }
+        body.pro-mode.dark-mode .dt-typhoon { background: #8b5cc7; }
+        body.pro-mode.dark-mode .cal-ot { background: rgba(94, 234, 160, 0.17); color: #6ff0aa; }
+        body.pro-mode.dark-mode .cal-leave { background: rgba(255, 154, 112, 0.19); color: #ffb08c; }
+        body.pro-mode.dark-mode .cal-leave-special { background: rgba(172, 161, 196, 0.17); color: #d8d0ea; }
 
+        /* ---- 明細表 ---- */
         body.pro-mode.dark-mode .record-table th {
-            background-color: #2a2440 !important;
-            color: #e9e4f5 !important;
+            background-color: var(--surface-3) !important;
+            color: var(--text-secondary) !important;
+            border-bottom-color: var(--border-strong);
         }
-        body.pro-mode.dark-mode .record-table td { border-bottom-color: var(--border-color); }
-        body.pro-mode.dark-mode .badge-leave { background-color: rgba(255, 127, 80, 0.2); }
+        body.pro-mode.dark-mode .record-table td { border-bottom-color: var(--border-subtle); }
+        body.pro-mode.dark-mode .record-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+        body.pro-mode.dark-mode .record-table tbody tr:hover { background: rgba(183, 156, 237, 0.09); }
+        body.pro-mode.dark-mode .date-col { color: var(--primary-hover); }
+        body.pro-mode.dark-mode .badge-ot {
+            background-color: rgba(183, 156, 237, 0.18);
+            color: var(--primary-hover);
+        }
+        body.pro-mode.dark-mode .badge-leave {
+            background-color: rgba(255, 154, 112, 0.18);
+            color: #ffb08c;
+        }
+
+        /* ---- 獎金、趨勢與圖表 ---- */
+        body.pro-mode.dark-mode .incentive-period-tag {
+            background: rgba(183, 156, 237, 0.16);
+            color: var(--primary-hover);
+            border: 1px solid rgba(183, 156, 237, 0.32);
+        }
         body.pro-mode.dark-mode .incentive-badge.pass,
         body.pro-mode.dark-mode .gate-pill.ok {
-            background: rgba(46, 204, 113, 0.16);
-            border-color: rgba(46, 204, 113, 0.4);
-            color: #4ade80;
+            background: rgba(94, 234, 160, 0.15);
+            border-color: rgba(94, 234, 160, 0.42);
+            color: #6ff0aa;
         }
         body.pro-mode.dark-mode .incentive-badge.fail,
         body.pro-mode.dark-mode .gate-pill.ng {
-            background: rgba(255, 127, 80, 0.16);
-            border-color: rgba(255, 127, 80, 0.45);
-            color: #ff946b;
+            background: rgba(255, 154, 112, 0.15);
+            border-color: rgba(255, 154, 112, 0.48);
+            color: #ffb08c;
         }
         body.pro-mode.dark-mode .trend-indicator-sub.flat {
-            background: #211e30;
-            border-color: var(--border-color);
+            background: var(--surface-2);
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
         }
-        body.pro-mode.dark-mode .chart-bars { border-bottom-color: var(--border-color); }
-        body.pro-mode.dark-mode .bar { background-color: rgba(160, 132, 220, 0.3); }
+        body.pro-mode.dark-mode .trend-indicator-ot,
+        body.pro-mode.dark-mode .trend-indicator-ot-detail { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .chart-bars { border-bottom-color: var(--border-strong); }
+        body.pro-mode.dark-mode .bar {
+            background: linear-gradient(180deg, rgba(183, 156, 237, 0.62), rgba(124, 92, 191, 0.34));
+        }
         body.pro-mode.dark-mode .bar:hover,
-        body.pro-mode.dark-mode .bar.active { background-color: var(--primary-hover); }
+        body.pro-mode.dark-mode .bar.active {
+            background: linear-gradient(180deg, #cbb7ff, #8b6fc4);
+        }
 
+        /* ---- 頭像、選單與彈窗：最高層 ---- */
         body.pro-mode.dark-mode .avatar-circle,
-        body.pro-mode.dark-mode .name-pill,
+        body.pro-mode.dark-mode .name-pill {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
+        }
+        body.pro-mode.dark-mode .avatar-default { color: var(--text-secondary); }
         body.pro-mode.dark-mode .avatar-menu,
         body.pro-mode.dark-mode .crop-modal {
-            background: #231f33;
-            border-color: #3d3657;
+            background: #2e2747;
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-raised);
         }
-        body.pro-mode.dark-mode .menu-btn { color: #e2e8f0; }
-        body.pro-mode.dark-mode .menu-btn:hover { color: #ffffff; }
-        body.pro-mode.dark-mode .crop-btn.secondary { background: #2f2a44; color: #e2e8f0; }
-        body.pro-mode.dark-mode .crop-stage { background: #14121f; }
+        body.pro-mode.dark-mode .menu-btn { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .menu-btn:hover {
+            color: #ffffff;
+            background: rgba(183, 156, 237, 0.14);
+        }
+        body.pro-mode.dark-mode .menu-btn.danger { color: #ffb08c; }
+        body.pro-mode.dark-mode .menu-btn.danger:hover { background: rgba(255, 154, 112, 0.16); }
+        body.pro-mode.dark-mode .inc-settings-group h4 { border-bottom-color: var(--border-subtle); }
+        body.pro-mode.dark-mode .avatar-default svg { color: var(--primary-color); }
+        body.pro-mode.dark-mode .avatar-overlay {
+            background: rgba(13, 11, 20, 0.72);
+            color: #ffffff;
+        }
+        body.pro-mode.dark-mode .crop-btn.secondary { background: var(--surface-3); color: var(--text-secondary); }
+        body.pro-mode.dark-mode .crop-btn.secondary:hover { background: var(--surface-hover); color: #ffffff; }
+        body.pro-mode.dark-mode .crop-btn.primary { background: linear-gradient(135deg, #8b6fc4, #6847ad); }
+        body.pro-mode.dark-mode .crop-stage { background: #100d1a; }
+        body.pro-mode.dark-mode .crop-hint { color: var(--text-muted); }
+        body.pro-mode.dark-mode .reset-pos-link { color: var(--primary-hover); }
+
+        body.pro-mode.dark-mode button:focus-visible,
+        body.pro-mode.dark-mode [tabindex]:focus-visible {
+            outline-color: rgba(255, 196, 107, 0.85);
+        }
+        body.pro-mode.dark-mode ::selection {
+            background: rgba(183, 156, 237, 0.42);
+            color: #ffffff;
+        }
 
 
         /* 優化版：鍵盤焦點、隱藏 PRO 開關的焦點隔離與數字對齊 */
@@ -2084,4 +2398,48 @@
             outline: 3px solid rgba(255, 127, 80, 0.55);
             outline-offset: 3px;
             border-radius: 8px;
+        }
+
+        /* Phase 3: holiday coverage warning + undo delete */
+        .holiday-coverage-warning {
+            margin: 0 0 14px;
+            padding: 10px 12px;
+            border: 1px solid #f2c94c;
+            border-radius: 8px;
+            background: #fff8e1;
+            color: #7a5b00;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .undo-toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: calc(100vw - 32px);
+            padding: 12px 16px;
+            border-radius: 999px;
+            background: rgba(38, 32, 54, 0.96);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+            font-size: 15px;
+        }
+        .undo-toast[hidden] { display: none; }
+        .undo-toast button {
+            border: 0;
+            background: transparent;
+            color: #ffd166;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        body.dark-mode .holiday-coverage-warning {
+            background: #3d3414;
+            border-color: #8a7420;
+            color: #ffe08a;
         }

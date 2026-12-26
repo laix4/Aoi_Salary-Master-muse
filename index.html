@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Phase 2 split version: markup only. Styles live in styles.css; behaviour lives in app.js. -->
+<!-- Phase 3: markup only. Styles live in styles.css; behaviour is split across js/*.js in load order. -->
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,13 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>個人薪資與加班費結算系統 / Hệ thống tính lương (laix4 專屬優化版)</title>
     <link rel="stylesheet" href="./styles.css">
-    <script src="./app.js" defer></script>
+    <script src="./js/i18n.js" defer></script>
+    <script src="./js/core.js" defer></script>
+    <script src="./js/app-ui.js" defer></script>
+    <script src="./js/incentive.js" defer></script>
+    <script src="./js/avatar.js" defer></script>
+    <script src="./js/quick-sound.js" defer></script>
+    <script src="./js/main.js" defer></script>
 </head>
 <body>
 
@@ -259,6 +265,7 @@
                 </label>
             </div>
         </div>
+        <div id="holidayCoverageWarning" class="holiday-coverage-warning" role="status" hidden></div>
         <div id="calendarView" class="calendar-container"></div>
     </div>
     
@@ -547,6 +554,12 @@
 
 <!-- PRO 彩蛋提示 Toast -->
 <div id="proToast" class="pro-toast" role="status" aria-live="polite"></div>
+
+<!-- 刪除復原提示 -->
+<div id="undoToast" class="undo-toast" role="status" aria-live="polite" hidden>
+    <span id="undoToastText"></span>
+    <button type="button" id="btnUndoDelete" data-action="undo-delete">復原</button>
+</div>
 
 
 
