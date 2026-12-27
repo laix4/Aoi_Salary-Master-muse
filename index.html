@@ -338,7 +338,7 @@
                     <div id="allowanceList"></div>
                     <button type="button" id="btnAddAllowance" class="btn-add" data-action="add-allowance" data-i18n="add_allowance">➕ 新增津貼項目</button>
 
-                    <div style="background: var(--primary-light); padding: 15px 18px; border-radius: 8px; margin-top: 20px;">
+                    <div class="salary-rate-summary">
                         <div class="summary-row">
                             <span style="font-size: 15px; color: #333; font-weight: bold;" data-i18n="total_base">核定總底薪 (本薪+津貼)：</span>
                             <div><strong id="totalBaseDisplay" style="font-size: 20px; color: var(--dashboard-bg);">0</strong> <span style="font-size: 14px; color: #555;" data-i18n="unit_yuan">元</span></div>
@@ -470,13 +470,13 @@
     </div>
 
     <!-- 獨立出來的：明細表 -->
-    <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
+    <div class="section-card table-card">
         <div class="collapsible-header" data-action="toggle-section" data-toggle-content="sec-table-content" data-toggle-icon="sec-table-icon">
             <h3 id="tableTitleText" style="margin: 0; min-width: max-content;" data-i18n="table_title">📅 當月出勤異動明細</h3>
             <span id="sec-table-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
         </div>
         <div id="sec-table-content" class="collapsible-content" style="display: none;">
-            <div style="overflow-x: auto;">
+            <div class="table-scroll">
                 <table class="record-table">
                     <thead>
                         <tr id="tableHeaderRow">
@@ -500,7 +500,7 @@
     </div>
 
     <!-- 月度薪資趨勢圖表與已結算指標卡片（PRO 專屬，預設收摺） -->
-    <div id="trendChartSection" class="pro-only" style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
+    <div id="trendChartSection" class="pro-only section-card trend-card">
         <div class="collapsible-header" data-action="toggle-section" data-toggle-content="sec-trend-content" data-toggle-icon="sec-trend-icon">
             <h3 style="margin: 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
             <span id="sec-trend-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
