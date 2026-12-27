@@ -1,4 +1,4 @@
-/* Phase 2 split version: all application styles. */
+/* Phase 3: all application styles. */
         /* 全局防破版與盒模型重置 */
         *, *::before, *::after { box-sizing: border-box; }
         
@@ -1895,31 +1895,98 @@
         }
         .btn-dark-toggle:active { transform: scale(0.92); }
 
-        /* ================= PRO 模式專屬深色主題 ================= */
+        /* ================= PRO 模式專屬深色主題 =================
+           層次原則：頁面最暗，容器、區塊、卡片、巢狀面板逐層變亮；
+           輸入框反過來做成凹陷面，靠較強邊框與內陰影和卡片分開。
+           文字分強／一般／次要／弱化四級，不再全部同一個亮度。 */
         body.pro-mode.dark-mode {
-            --primary-color: #8b6fc4;
-            --primary-hover: #a084dc;
-            --primary-light: rgba(139, 111, 196, 0.2);
-            --dashboard-bg: #241c38;
-            --secondary-color: #211e30;
-            --border-color: #36314d;
-            --text-color: #f1f5f9;
-            --text-muted: #a6a2bd;
-            --trend-up-bg: rgba(255, 127, 80, 0.16);
-            --trend-down-bg: rgba(46, 204, 113, 0.16);
-            --trend-down-border: rgba(46, 204, 113, 0.35);
-            background-color: #0f0e17;
+            --primary-color: #b79ced;
+            --primary-hover: #cbb7ff;
+            --primary-strong: #7c5cbf;
+            --primary-light: rgba(183, 156, 237, 0.16);
+            /* 這個變數同時被用作標題／金額文字色；儀表板背景另外覆寫。 */
+            --dashboard-bg: #d8c9ff;
+            --secondary-color: #28223d;
+            --border-color: #453b66;
+            --border-subtle: #342d4f;
+            --border-strong: #5d4f87;
+            --text-color: #ece6f7;
+            --text-strong: #fbf8ff;
+            --text-secondary: #cdc2e2;
+            --text-muted: #aca1c4;
+            --danger-color: #ff9a70;
+            --success-color: #5eeaa0;
+            --warning-color: #ffc46b;
+            --night-color: #d0a2ff;
+            --bg-page: #0d0b14;
+            --surface-0: #171423;
+            --surface-1: #201b31;
+            --surface-2: #28223d;
+            --surface-3: #332b4d;
+            --surface-inset: #171325;
+            --surface-hover: #3a3157;
+            --shadow-card: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            --shadow-raised: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            --trend-up-bg: rgba(255, 154, 112, 0.16);
+            --trend-up-text: #ffb08c;
+            --trend-up-border: rgba(255, 154, 112, 0.45);
+            --trend-down-bg: rgba(94, 234, 160, 0.14);
+            --trend-down-text: #6ff0aa;
+            --trend-down-border: rgba(94, 234, 160, 0.4);
+            background:
+                radial-gradient(1100px 520px at 50% -180px, rgba(124, 92, 191, 0.28), transparent 68%),
+                var(--bg-page);
             color: var(--text-color);
             color-scheme: dark;
         }
+
+        body.pro-mode.dark-mode,
+        body.pro-mode.dark-mode .container,
+        body.pro-mode.dark-mode .card,
+        body.pro-mode.dark-mode .filter-box,
+        body.pro-mode.dark-mode .incentive-card,
+        body.pro-mode.dark-mode input,
+        body.pro-mode.dark-mode select {
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            body.pro-mode.dark-mode,
+            body.pro-mode.dark-mode .container,
+            body.pro-mode.dark-mode .card,
+            body.pro-mode.dark-mode .filter-box,
+            body.pro-mode.dark-mode .incentive-card,
+            body.pro-mode.dark-mode input,
+            body.pro-mode.dark-mode select { transition: none; }
+        }
+
+        /* ---- 第一層：主容器 ---- */
         body.pro-mode.dark-mode .container {
-            background: #181624;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #1a1629 0%, var(--surface-0) 220px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
+        body.pro-mode.dark-mode .header-section {
+            border-bottom-color: rgba(183, 156, 237, 0.45);
+        }
+        body.pro-mode.dark-mode .designer-tag {
+            background: var(--surface-3);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        body.pro-mode.dark-mode .pro-badge-label { color: var(--text-muted); }
+        body.pro-mode.dark-mode .btn-lang {
+            color: var(--primary-hover);
+            border-color: var(--border-strong);
+            background: rgba(51, 43, 77, 0.55);
+        }
+        body.pro-mode.dark-mode .btn-lang:hover { background: var(--surface-hover); }
         body.pro-mode.dark-mode .btn-dark-toggle {
-            background: rgba(160, 132, 220, 0.2);
-            border-color: rgba(160, 132, 220, 0.5);
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
         }
+
+        /* ---- 文字階層 ---- */
         body.pro-mode.dark-mode .editable-title,
         body.pro-mode.dark-mode h3,
         body.pro-mode.dark-mode .incentive-title-wrap h3,
@@ -1927,60 +1994,129 @@
         body.pro-mode.dark-mode .cloud-section h4,
         body.pro-mode.dark-mode .crop-modal-title,
         body.pro-mode.dark-mode .quick-toggle-header,
-        body.pro-mode.dark-mode .name-input { color: #e9e4f5; }
-
+        body.pro-mode.dark-mode .name-input {
+            color: var(--text-strong);
+        }
+        body.pro-mode.dark-mode h3 { letter-spacing: 0.02em; }
+        body.pro-mode.dark-mode .editable-title:hover,
+        body.pro-mode.dark-mode .editable-title:focus {
+            border-color: var(--border-strong);
+            background: rgba(183, 156, 237, 0.08);
+        }
         body.pro-mode.dark-mode label,
         body.pro-mode.dark-mode .form-group label,
-        body.pro-mode.dark-mode .rate-grid label,
-        body.pro-mode.dark-mode .summary-row span,
-        body.pro-mode.dark-mode .summary-row strong,
         body.pro-mode.dark-mode .inc-field-row label,
-        body.pro-mode.dark-mode .inc-tier-row span,
         body.pro-mode.dark-mode .quick-name-row label,
-        body.pro-mode.dark-mode .quick-sound-top label,
+        body.pro-mode.dark-mode .quick-sound-top label {
+            color: var(--text-secondary) !important;
+        }
+        body.pro-mode.dark-mode .rate-grid label,
+        body.pro-mode.dark-mode .inc-tier-row span,
         body.pro-mode.dark-mode .incentive-box .ib-label,
-        body.pro-mode.dark-mode .incentive-box .ib-amount,
+        body.pro-mode.dark-mode .trend-indicator-title,
+        body.pro-mode.dark-mode .chart-label,
+        body.pro-mode.dark-mode .quick-sound-status,
+        body.pro-mode.dark-mode .edit-hint,
+        body.pro-mode.dark-mode .incentive-box .ib-sub {
+            color: var(--text-muted) !important;
+        }
+        body.pro-mode.dark-mode .summary-row span,
         body.pro-mode.dark-mode .detail-col,
         body.pro-mode.dark-mode .bar-val,
-        body.pro-mode.dark-mode .quick-add-preview .preview-val {
-            color: #e2e8f0 !important;
+        body.pro-mode.dark-mode .quick-add-preview .preview-val,
+        body.pro-mode.dark-mode .record-table td {
+            color: var(--text-color) !important;
+        }
+        body.pro-mode.dark-mode .summary-row strong,
+        body.pro-mode.dark-mode .incentive-box .ib-amount,
+        body.pro-mode.dark-mode .trend-indicator-value {
+            color: var(--text-strong) !important;
         }
         body.pro-mode.dark-mode p,
         body.pro-mode.dark-mode .cloud-section p,
         body.pro-mode.dark-mode .period-range-box,
-        body.pro-mode.dark-mode .disclaimer-box { color: var(--text-muted) !important; }
+        body.pro-mode.dark-mode .disclaimer-box {
+            color: var(--text-muted) !important;
+        }
+        body.pro-mode.dark-mode .disclaimer-box strong { color: #ff9a70; }
+        /* 覆寫 HTML 裡寫死的淺色模式文字色 */
+        body.pro-mode.dark-mode [style*="color: #333"],
+        body.pro-mode.dark-mode [style*="color: #444"] { color: var(--text-secondary) !important; }
+        body.pro-mode.dark-mode [style*="color: #555"],
+        body.pro-mode.dark-mode [style*="color: #666"],
+        body.pro-mode.dark-mode [style*="color: #888"],
+        body.pro-mode.dark-mode [style*="color: #999"] { color: var(--text-muted) !important; }
+        body.pro-mode.dark-mode #totalBaseDisplay { color: var(--text-strong) !important; }
+        body.pro-mode.dark-mode #hourlyRateDisplay { color: var(--warning-color) !important; }
+        body.pro-mode.dark-mode #nightHourlyRateDisplay { color: var(--night-color) !important; }
+        body.pro-mode.dark-mode .toggle-icon { color: var(--primary-color); }
 
+        /* ---- 第二層：主要區塊 ---- */
         body.pro-mode.dark-mode .filter-box,
         body.pro-mode.dark-mode .incentive-card,
         body.pro-mode.dark-mode .container > div[style*="background: #fff"],
         body.pro-mode.dark-mode .disclaimer-box {
-            background: #1f1c2e !important;
-            border-color: var(--border-color) !important;
+            background: var(--surface-1) !important;
+            border: 1px solid var(--border-subtle) !important;
+            box-shadow: var(--shadow-card);
         }
+        body.pro-mode.dark-mode .filter-box {
+            border-color: rgba(183, 156, 237, 0.42) !important;
+            background: linear-gradient(180deg, #251e3c, var(--surface-1)) !important;
+        }
+        body.pro-mode.dark-mode .cloud-section {
+            background: rgba(183, 156, 237, 0.07);
+            border-color: rgba(183, 156, 237, 0.4);
+        }
+
+        /* ---- 第三層：卡片 ---- */
         body.pro-mode.dark-mode .card,
         body.pro-mode.dark-mode .inc-settings-body {
-            background: #211e30;
-            border-color: var(--border-color);
+            background: linear-gradient(180deg, #2b2444, var(--surface-2));
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-card);
         }
+        body.pro-mode.dark-mode .collapsible-header:hover h3,
+        body.pro-mode.dark-mode .incentive-header:hover h3 { color: #ffffff; }
+
+        /* ---- 第四層：巢狀面板與控制區 ---- */
         body.pro-mode.dark-mode .trend-indicator-card,
         body.pro-mode.dark-mode .inc-settings-group,
         body.pro-mode.dark-mode .quick-setting-box,
         body.pro-mode.dark-mode .main-type-switch-bar,
-        body.pro-mode.dark-mode .quick-add-preview {
-            background: #272338;
-            border-color: var(--border-color);
+        body.pro-mode.dark-mode .quick-add-preview,
+        body.pro-mode.dark-mode .incentive-box,
+        body.pro-mode.dark-mode .dynamic-row {
+            background: var(--surface-3) !important;
+            border: 1px solid var(--border-subtle) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
         }
+        body.pro-mode.dark-mode .incentive-box.total {
+            background: linear-gradient(145deg, rgba(124, 92, 191, 0.42), rgba(255, 154, 112, 0.16)) !important;
+            border-color: rgba(183, 156, 237, 0.55) !important;
+        }
+        body.pro-mode.dark-mode .incentive-box.total .ib-amount { color: #ffffff !important; }
         body.pro-mode.dark-mode .period-range-box,
         body.pro-mode.dark-mode .toggle-switch-group {
-            background: #272338 !important;
-            border-color: #3d3657 !important;
+            background: rgba(51, 43, 77, 0.72) !important;
+            border-color: var(--border-color) !important;
         }
         body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label {
-            background: #272338;
-            color: #e9e4f5;
-            border-color: var(--border-color);
+            background: var(--surface-3);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
         }
+        body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-strong);
+            color: var(--text-strong);
+        }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-side { color: var(--text-muted); }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-ot.active { color: var(--primary-hover); }
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-leave.active { color: var(--danger-color); }
+        body.pro-mode.dark-mode .quick-add-preview .preview-sep { color: var(--text-muted); }
 
+        /* ---- 輸入框：凹陷面 ---- */
         body.pro-mode.dark-mode input[type="number"],
         body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input),
         body.pro-mode.dark-mode input[type="date"],
@@ -1988,77 +2124,255 @@
         body.pro-mode.dark-mode .inline-hour-edit,
         body.pro-mode.dark-mode .inline-day-edit,
         body.pro-mode.dark-mode .inc-input {
-            background-color: #2b2740 !important;
-            color: #f8fafc !important;
-            -webkit-text-fill-color: #f8fafc !important;
-            border-color: #423b5e !important;
+            background-color: var(--surface-inset) !important;
+            color: var(--text-strong) !important;
+            -webkit-text-fill-color: var(--text-strong) !important;
+            border: 1px solid var(--border-strong) !important;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38);
+        }
+        body.pro-mode.dark-mode input::placeholder,
+        body.pro-mode.dark-mode .name-input::placeholder {
+            color: #8f84ad !important;
+            -webkit-text-fill-color: #8f84ad !important;
+            opacity: 1;
+        }
+        body.pro-mode.dark-mode input[type="number"]:hover,
+        body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input):hover,
+        body.pro-mode.dark-mode input[type="date"]:hover,
+        body.pro-mode.dark-mode select:hover,
+        body.pro-mode.dark-mode .inc-input:hover {
+            border-color: #7463a3 !important;
+        }
+        body.pro-mode.dark-mode input[type="number"]:focus,
+        body.pro-mode.dark-mode input[type="text"]:not(.editable-title):not(.name-input):focus,
+        body.pro-mode.dark-mode input[type="date"]:focus,
+        body.pro-mode.dark-mode select:focus,
+        body.pro-mode.dark-mode .inline-hour-edit:focus,
+        body.pro-mode.dark-mode .inline-day-edit:focus,
+        body.pro-mode.dark-mode .inc-input:focus {
+            border-color: var(--primary-color) !important;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38), 0 0 0 3px rgba(183, 156, 237, 0.28) !important;
+            outline: none;
         }
         body.pro-mode.dark-mode .dynamic-row input:disabled {
-            background-color: #191626 !important;
-            color: #8b86a3 !important;
-            -webkit-text-fill-color: #8b86a3 !important;
+            background-color: #120f1d !important;
+            color: #7e7598 !important;
+            -webkit-text-fill-color: #7e7598 !important;
+            border-color: var(--border-subtle) !important;
+            box-shadow: none;
         }
+        body.pro-mode.dark-mode .inline-day-edit { color: var(--danger-color) !important; -webkit-text-fill-color: var(--danger-color) !important; }
+        body.pro-mode.dark-mode .switch-slider { background-color: #4a4068; }
+        body.pro-mode.dark-mode .switch-control input:checked + .switch-slider { background-color: var(--primary-strong); }
+        body.pro-mode.dark-mode .switch-control.switch-danger input:checked + .switch-slider { background-color: #c65a36; }
+        body.pro-mode.dark-mode .switch-control.switch-night input:checked + .switch-slider { background-color: #8b5cc7; }
+        body.pro-mode.dark-mode .pro-slider { background-color: #4a4068; }
+
+        /* ---- 按鈕 ---- */
+        body.pro-mode.dark-mode .btn-submit,
+        body.pro-mode.dark-mode .btn-export,
+        body.pro-mode.dark-mode .quick-add-btn {
+            background: linear-gradient(135deg, #8b6fc4, #6847ad);
+            color: #ffffff;
+            border: 1px solid rgba(216, 201, 255, 0.35);
+            box-shadow: 0 10px 24px rgba(72, 45, 128, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        body.pro-mode.dark-mode .btn-submit:hover,
+        body.pro-mode.dark-mode .btn-export:hover,
+        body.pro-mode.dark-mode .quick-add-btn:hover {
+            background: linear-gradient(135deg, #9d7fd6, #7552bd);
+        }
+        body.pro-mode.dark-mode .quick-add-btn.is-triggered { background: linear-gradient(135deg, #2f9e68, #207a4e); }
+        body.pro-mode.dark-mode .btn-add {
+            color: var(--primary-hover);
+            border-color: rgba(183, 156, 237, 0.62);
+            background: rgba(183, 156, 237, 0.06);
+        }
+        body.pro-mode.dark-mode .btn-add:hover { background: rgba(183, 156, 237, 0.14); }
         body.pro-mode.dark-mode .btn-import,
-        body.pro-mode.dark-mode .quick-sound-btn {
-            background: #272338;
-            color: #c4b5fd;
-            border-color: var(--primary-color);
+        body.pro-mode.dark-mode .quick-sound-btn,
+        body.pro-mode.dark-mode .btn-reset-inc {
+            background: var(--surface-3);
+            color: var(--primary-hover);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
         }
-        body.pro-mode.dark-mode .quick-del-btn { background: rgba(255, 127, 80, 0.14); }
+        body.pro-mode.dark-mode .btn-import:hover,
+        body.pro-mode.dark-mode .quick-sound-btn:hover,
+        body.pro-mode.dark-mode .btn-reset-inc:hover {
+            background: var(--surface-hover);
+            color: #ffffff;
+        }
+        body.pro-mode.dark-mode .quick-sound-btn.danger,
+        body.pro-mode.dark-mode .quick-del-btn {
+            background: rgba(255, 154, 112, 0.14);
+            color: #ffb08c;
+            border-color: rgba(255, 154, 112, 0.5);
+        }
+        body.pro-mode.dark-mode .btn-small-del {
+            background: #b34a2b;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        body.pro-mode.dark-mode .btn-small-del:hover { background: #d96a42; }
 
+        /* ---- 儀表板：獨立的深紫漸層，不和卡片混在一起 ---- */
+        body.pro-mode.dark-mode .summary-dashboard {
+            background: linear-gradient(145deg, #342a56 0%, #241c40 58%, #1d1733 100%);
+            border: 1px solid rgba(183, 156, 237, 0.42);
+            box-shadow: var(--shadow-raised);
+        }
+        body.pro-mode.dark-mode .dashboard-item {
+            background: rgba(255, 255, 255, 0.065);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .dashboard-item .title { color: #c9bfe0; }
+        body.pro-mode.dark-mode .dashboard-item .value { color: var(--text-strong); }
+        body.pro-mode.dark-mode .dashboard-item .val-plus { color: var(--success-color); }
+        body.pro-mode.dark-mode .dashboard-item .val-minus { color: var(--danger-color); }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            background: linear-gradient(135deg, #8b6fc4, #6847ad);
+            border-color: rgba(255, 196, 107, 0.55);
+            box-shadow: 0 12px 28px rgba(72, 45, 128, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        body.pro-mode.dark-mode .dashboard-item.final .title { color: #efe8ff; }
+
+        /* ---- 月曆 ---- */
         body.pro-mode.dark-mode .calendar-container {
-            background: #1b1828;
-            border-color: var(--border-color);
+            background: var(--surface-1);
+            border-color: var(--border-subtle);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
-        body.pro-mode.dark-mode .calendar-header { background: #2a2440; color: #e9e4f5; }
-        body.pro-mode.dark-mode .calendar-cell { background: #1f1c2e; border-color: #2f2a44; }
-        body.pro-mode.dark-mode .cal-out-of-range { background: #161421; }
-        body.pro-mode.dark-mode .calendar-date { color: #b4b0cc; }
-        body.pro-mode.dark-mode .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover,
-        body.pro-mode.dark-mode .calendar-cell.cal-selected { background-color: rgba(255, 127, 80, 0.16); }
-        body.pro-mode.dark-mode .calendar-cell.edit-mode-on:hover { background-color: rgba(255, 127, 80, 0.24); }
-        body.pro-mode.dark-mode .cal-ot { background: rgba(46, 204, 113, 0.18); color: #4ade80; }
-        body.pro-mode.dark-mode .cal-leave { background: rgba(255, 127, 80, 0.2); color: #ff946b; }
-        body.pro-mode.dark-mode .cal-leave-special { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+        body.pro-mode.dark-mode .calendar-header {
+            background: var(--surface-3);
+            color: var(--text-secondary);
+        }
+        body.pro-mode.dark-mode .calendar-header div { border-bottom-color: var(--border-color); }
+        body.pro-mode.dark-mode .calendar-cell {
+            background: var(--surface-2);
+            border-right-color: var(--border-subtle);
+            border-bottom-color: var(--border-subtle);
+        }
+        body.pro-mode.dark-mode .cal-out-of-range { background: #1a1629; }
+        body.pro-mode.dark-mode .cal-out-of-range .calendar-date { color: #6f648c; }
+        body.pro-mode.dark-mode .calendar-date { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            background-color: var(--surface-hover);
+        }
+        body.pro-mode.dark-mode .calendar-cell.cal-selected {
+            background-color: rgba(255, 154, 112, 0.18);
+            box-shadow: inset 0 0 0 2px var(--danger-color);
+        }
+        body.pro-mode.dark-mode .calendar-cell.edit-mode-on { border-color: rgba(255, 154, 112, 0.72); }
+        body.pro-mode.dark-mode .calendar-cell.edit-mode-on:hover { background-color: rgba(255, 154, 112, 0.24); }
+        body.pro-mode.dark-mode .calendar-cell:focus-visible {
+            background-color: rgba(255, 154, 112, 0.2);
+            box-shadow: inset 0 0 0 3px var(--danger-color);
+        }
+        body.pro-mode.dark-mode .dt-rest { background: #2f9e68; }
+        body.pro-mode.dark-mode .dt-regular { background: #b34a2b; }
+        body.pro-mode.dark-mode .dt-national { background: #c0392b; }
+        body.pro-mode.dark-mode .dt-typhoon { background: #8b5cc7; }
+        body.pro-mode.dark-mode .cal-ot { background: rgba(94, 234, 160, 0.17); color: #6ff0aa; }
+        body.pro-mode.dark-mode .cal-leave { background: rgba(255, 154, 112, 0.19); color: #ffb08c; }
+        body.pro-mode.dark-mode .cal-leave-special { background: rgba(172, 161, 196, 0.17); color: #d8d0ea; }
 
+        /* ---- 明細表 ---- */
         body.pro-mode.dark-mode .record-table th {
-            background-color: #2a2440 !important;
-            color: #e9e4f5 !important;
+            background-color: var(--surface-3) !important;
+            color: var(--text-secondary) !important;
+            border-bottom-color: var(--border-strong);
         }
-        body.pro-mode.dark-mode .record-table td { border-bottom-color: var(--border-color); }
-        body.pro-mode.dark-mode .badge-leave { background-color: rgba(255, 127, 80, 0.2); }
+        body.pro-mode.dark-mode .record-table td { border-bottom-color: var(--border-subtle); }
+        body.pro-mode.dark-mode .record-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+        body.pro-mode.dark-mode .record-table tbody tr:hover { background: rgba(183, 156, 237, 0.09); }
+        body.pro-mode.dark-mode .date-col { color: var(--primary-hover); }
+        body.pro-mode.dark-mode .badge-ot {
+            background-color: rgba(183, 156, 237, 0.18);
+            color: var(--primary-hover);
+        }
+        body.pro-mode.dark-mode .badge-leave {
+            background-color: rgba(255, 154, 112, 0.18);
+            color: #ffb08c;
+        }
+
+        /* ---- 獎金、趨勢與圖表 ---- */
+        body.pro-mode.dark-mode .incentive-period-tag {
+            background: rgba(183, 156, 237, 0.16);
+            color: var(--primary-hover);
+            border: 1px solid rgba(183, 156, 237, 0.32);
+        }
         body.pro-mode.dark-mode .incentive-badge.pass,
         body.pro-mode.dark-mode .gate-pill.ok {
-            background: rgba(46, 204, 113, 0.16);
-            border-color: rgba(46, 204, 113, 0.4);
-            color: #4ade80;
+            background: rgba(94, 234, 160, 0.15);
+            border-color: rgba(94, 234, 160, 0.42);
+            color: #6ff0aa;
         }
         body.pro-mode.dark-mode .incentive-badge.fail,
         body.pro-mode.dark-mode .gate-pill.ng {
-            background: rgba(255, 127, 80, 0.16);
-            border-color: rgba(255, 127, 80, 0.45);
-            color: #ff946b;
+            background: rgba(255, 154, 112, 0.15);
+            border-color: rgba(255, 154, 112, 0.48);
+            color: #ffb08c;
         }
         body.pro-mode.dark-mode .trend-indicator-sub.flat {
-            background: #211e30;
-            border-color: var(--border-color);
+            background: var(--surface-2);
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
         }
-        body.pro-mode.dark-mode .chart-bars { border-bottom-color: var(--border-color); }
-        body.pro-mode.dark-mode .bar { background-color: rgba(160, 132, 220, 0.3); }
+        body.pro-mode.dark-mode .trend-indicator-ot,
+        body.pro-mode.dark-mode .trend-indicator-ot-detail { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .chart-bars { border-bottom-color: var(--border-strong); }
+        body.pro-mode.dark-mode .bar {
+            background: linear-gradient(180deg, rgba(183, 156, 237, 0.62), rgba(124, 92, 191, 0.34));
+        }
         body.pro-mode.dark-mode .bar:hover,
-        body.pro-mode.dark-mode .bar.active { background-color: var(--primary-hover); }
+        body.pro-mode.dark-mode .bar.active {
+            background: linear-gradient(180deg, #cbb7ff, #8b6fc4);
+        }
 
+        /* ---- 頭像、選單與彈窗：最高層 ---- */
         body.pro-mode.dark-mode .avatar-circle,
-        body.pro-mode.dark-mode .name-pill,
+        body.pro-mode.dark-mode .name-pill {
+            background: var(--surface-3);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-card);
+        }
+        body.pro-mode.dark-mode .avatar-default { color: var(--text-secondary); }
         body.pro-mode.dark-mode .avatar-menu,
         body.pro-mode.dark-mode .crop-modal {
-            background: #231f33;
-            border-color: #3d3657;
+            background: #2e2747;
+            border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-raised);
         }
-        body.pro-mode.dark-mode .menu-btn { color: #e2e8f0; }
-        body.pro-mode.dark-mode .menu-btn:hover { color: #ffffff; }
-        body.pro-mode.dark-mode .crop-btn.secondary { background: #2f2a44; color: #e2e8f0; }
-        body.pro-mode.dark-mode .crop-stage { background: #14121f; }
+        body.pro-mode.dark-mode .menu-btn { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .menu-btn:hover {
+            color: #ffffff;
+            background: rgba(183, 156, 237, 0.14);
+        }
+        body.pro-mode.dark-mode .menu-btn.danger { color: #ffb08c; }
+        body.pro-mode.dark-mode .menu-btn.danger:hover { background: rgba(255, 154, 112, 0.16); }
+        body.pro-mode.dark-mode .inc-settings-group h4 { border-bottom-color: var(--border-subtle); }
+        body.pro-mode.dark-mode .avatar-default svg { color: var(--primary-color); }
+        body.pro-mode.dark-mode .avatar-overlay {
+            background: rgba(13, 11, 20, 0.72);
+            color: #ffffff;
+        }
+        body.pro-mode.dark-mode .crop-btn.secondary { background: var(--surface-3); color: var(--text-secondary); }
+        body.pro-mode.dark-mode .crop-btn.secondary:hover { background: var(--surface-hover); color: #ffffff; }
+        body.pro-mode.dark-mode .crop-btn.primary { background: linear-gradient(135deg, #8b6fc4, #6847ad); }
+        body.pro-mode.dark-mode .crop-stage { background: #100d1a; }
+        body.pro-mode.dark-mode .crop-hint { color: var(--text-muted); }
+        body.pro-mode.dark-mode .reset-pos-link { color: var(--primary-hover); }
+
+        body.pro-mode.dark-mode button:focus-visible,
+        body.pro-mode.dark-mode [tabindex]:focus-visible {
+            outline-color: rgba(255, 196, 107, 0.85);
+        }
+        body.pro-mode.dark-mode ::selection {
+            background: rgba(183, 156, 237, 0.42);
+            color: #ffffff;
+        }
 
 
         /* 優化版：鍵盤焦點、隱藏 PRO 開關的焦點隔離與數字對齊 */
@@ -2084,4 +2398,1344 @@
             outline: 3px solid rgba(255, 127, 80, 0.55);
             outline-offset: 3px;
             border-radius: 8px;
+        }
+
+        /* Phase 3: holiday coverage warning + undo delete */
+        .holiday-coverage-warning {
+            margin: 0 0 14px;
+            padding: 10px 12px;
+            border: 1px solid #f2c94c;
+            border-radius: 8px;
+            background: #fff8e1;
+            color: #7a5b00;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .undo-toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: calc(100vw - 32px);
+            padding: 12px 16px;
+            border-radius: 999px;
+            background: rgba(38, 32, 54, 0.96);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+            font-size: 15px;
+        }
+        .undo-toast[hidden] { display: none; }
+        .undo-toast button {
+            border: 0;
+            background: transparent;
+            color: #ffd166;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        body.dark-mode .holiday-coverage-warning {
+            background: #3d3414;
+            border-color: #8a7420;
+            color: #ffe08a;
+        }
+
+        /* ================= v3.2 柔和立體月曆（週／月切換） ================= */
+        .calendar-card {
+            margin-bottom: 25px;
+            padding: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #fbfcfe 0%, #f1f3f8 100%);
+            box-shadow:
+                18px 22px 44px rgba(94, 72, 132, 0.14),
+                -12px -12px 30px rgba(255, 255, 255, 0.92),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .calendar-view-switch {
+            display: inline-flex;
+            padding: 5px;
+            border-radius: 999px;
+            background: #e9edf4;
+            box-shadow:
+                inset 5px 5px 12px rgba(94, 72, 132, 0.14),
+                inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+        }
+        .calendar-view-btn {
+            min-width: 76px;
+            padding: 9px 20px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: #5f677c;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+        }
+        .calendar-view-btn:hover { color: var(--primary-color); }
+        .calendar-view-btn.is-active {
+            color: #252936;
+            background: linear-gradient(145deg, #ffffff, #f2f4f8);
+            box-shadow:
+                5px 6px 14px rgba(94, 72, 132, 0.16),
+                -4px -4px 10px rgba(255, 255, 255, 0.95);
+        }
+        .calendar-view-btn:active { transform: scale(0.97); }
+        .calendar-edit-toggle {
+            margin: 0;
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 127, 80, 0.22);
+            border-radius: 999px;
+            background: rgba(255, 245, 240, 0.78);
+            box-shadow:
+                4px 5px 12px rgba(255, 127, 80, 0.10),
+                -4px -4px 10px rgba(255, 255, 255, 0.9);
+        }
+        .calendar-edit-toggle span[data-i18n="cal_edit_mode"] {
+            font-size: 14px;
+            font-weight: 800;
+            color: #d95f35;
+        }
+        .calendar-focus {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 4px 20px;
+        }
+        .calendar-focus-day {
+            color: #20242f;
+            font-size: clamp(58px, 10vw, 82px);
+            font-weight: 300;
+            line-height: 0.95;
+            letter-spacing: -0.055em;
+            font-variant-numeric: tabular-nums;
+        }
+        .calendar-focus-title {
+            margin: 8px 0 0;
+            color: #5f677c;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .calendar-focus-meta { padding-bottom: 8px; text-align: right; }
+        .calendar-focus-weekday {
+            color: #252936;
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: 650;
+            line-height: 1.15;
+        }
+        .calendar-focus-month {
+            margin-top: 5px;
+            color: #5f677c;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .calendar-card .calendar-container {
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            border-radius: 24px;
+            background: #edf0f6;
+            box-shadow:
+                inset 7px 7px 16px rgba(94, 72, 132, 0.13),
+                inset -7px -7px 16px rgba(255, 255, 255, 0.92);
+            overflow: hidden;
+        }
+        .calendar-card .calendar-header {
+            background: transparent;
+            color: #5f677c;
+        }
+        .calendar-card .calendar-header div {
+            padding: 7px 4px 10px;
+            border-bottom: 0;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .calendar-card .calendar-header .is-weekend { color: #b94727; }
+        .calendar-card .calendar-grid { gap: 5px; }
+        .calendar-card .calendar-cell {
+            min-height: 78px;
+            padding: 8px;
+            border: 1px solid transparent;
+            border-radius: 17px;
+            background: transparent;
+            transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+        }
+        .calendar-card .calendar-grid.is-week-view .calendar-cell { min-height: 96px; }
+        .calendar-card .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            background: rgba(255, 255, 255, 0.58);
+            box-shadow: 4px 5px 12px rgba(94, 72, 132, 0.10), -3px -3px 8px rgba(255, 255, 255, 0.8);
+            transform: translateY(-1px);
+        }
+        .calendar-card .calendar-cell.cal-selected {
+            background: linear-gradient(145deg, #ffffff, #f4f6fa);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow:
+                7px 8px 18px rgba(94, 72, 132, 0.18),
+                -5px -5px 12px rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+        }
+        .calendar-card .calendar-cell.cal-today:not(.cal-selected) {
+            border-color: rgba(255, 127, 80, 0.42);
+        }
+        .calendar-card .calendar-date {
+            color: #303644;
+            font-size: 16px;
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+        }
+        .calendar-card .calendar-cell.is-weekend .calendar-date { color: #b94727; }
+        .calendar-card .calendar-cell.is-other-month .calendar-date { color: #626a7f; }
+        .calendar-card .calendar-cell.cal-selected .calendar-date { color: #c94f2d; }
+        .calendar-card .cal-out-of-range { background: transparent; }
+        .calendar-card .next-cycle-cell > * { opacity: 0.38; }
+        .calendar-card .calendar-cell.edit-mode-on {
+            border: 1.5px dashed rgba(255, 127, 80, 0.72);
+            background: rgba(255, 255, 255, 0.34);
+        }
+        .calendar-card .calendar-cell.edit-mode-on:hover { background: #fff3ec; }
+        .calendar-card .dt-badge {
+            padding: 3px 6px;
+            border-radius: 999px;
+            box-shadow: 2px 3px 7px rgba(37, 41, 54, 0.16);
+        }
+        .calendar-dots {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            min-height: 6px;
+            margin: 2px 0 5px;
+        }
+        .calendar-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #f07a52;
+        }
+        .calendar-dots span.is-overtime { background: #39b978; }
+        .calendar-dots span.is-leave { background: #f07a52; }
+        .calendar-card .calendar-record {
+            margin-top: 3px;
+            padding: 4px 3px;
+            border-radius: 999px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+        }
+        .calendar-card .day-header-wrapper + .calendar-dots + .calendar-record { margin-top: auto; }
+        .calendar-summary-row {
+            display: flex;
+            align-items: stretch;
+            gap: 14px;
+            margin-top: 16px;
+        }
+        .calendar-day-summary {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            flex: 1;
+            min-width: 0;
+            min-height: 62px;
+            padding: 11px 18px;
+            border-radius: 20px;
+            background: #edf0f6;
+            box-shadow:
+                inset 6px 6px 14px rgba(94, 72, 132, 0.13),
+                inset -6px -6px 14px rgba(255, 255, 255, 0.92);
+            color: #303644;
+        }
+        .calendar-summary-marker {
+            width: 4px;
+            align-self: stretch;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ff9a70, #f0643c);
+            flex: 0 0 auto;
+        }
+        .calendar-summary-copy {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+        .calendar-summary-copy strong {
+            font-size: 16px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+        .calendar-summary-copy span {
+            color: #5f677c;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .calendar-add-btn {
+            width: 62px;
+            min-height: 62px;
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #f0f2f7);
+            color: #f0643c;
+            font: inherit;
+            font-size: 32px;
+            font-weight: 300;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow:
+                8px 9px 20px rgba(94, 72, 132, 0.17),
+                -6px -6px 14px rgba(255, 255, 255, 0.95);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            flex: 0 0 auto;
+        }
+        .calendar-add-btn:hover { transform: translateY(-2px); }
+        .calendar-add-btn:active {
+            transform: scale(0.96);
+            box-shadow: inset 5px 5px 12px rgba(94, 72, 132, 0.16), inset -5px -5px 12px rgba(255, 255, 255, 0.92);
+        }
+        .calendar-view-enter .calendar-grid {
+            animation: calendarViewEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes calendarViewEnter {
+            from { opacity: 0; transform: translateY(8px) scale(0.992); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 深色模式：沿用 v3.1 分層表面，不回到單一背景色 */
+        body.pro-mode.dark-mode .calendar-card {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #251e3c, var(--surface-1));
+            box-shadow: var(--shadow-raised);
+        }
+        body.pro-mode.dark-mode .calendar-view-switch,
+        body.pro-mode.dark-mode .calendar-card .calendar-container,
+        body.pro-mode.dark-mode .calendar-day-summary {
+            background: var(--surface-inset);
+            border-color: var(--border-subtle);
+            box-shadow: inset 6px 6px 14px rgba(0, 0, 0, 0.28), inset -4px -4px 10px rgba(255, 255, 255, 0.035);
+        }
+        body.pro-mode.dark-mode .calendar-view-btn { color: var(--text-muted); }
+        body.pro-mode.dark-mode .calendar-view-btn.is-active {
+            color: var(--text-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            box-shadow: 5px 6px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+        body.pro-mode.dark-mode .calendar-edit-toggle {
+            background: rgba(255, 154, 112, 0.12);
+            border-color: rgba(255, 154, 112, 0.34);
+            box-shadow: none;
+        }
+        body.pro-mode.dark-mode .calendar-edit-toggle span[data-i18n="cal_edit_mode"] { color: #ffb08c; }
+        body.pro-mode.dark-mode .calendar-focus-day,
+        body.pro-mode.dark-mode .calendar-focus-weekday { color: var(--text-strong); }
+        body.pro-mode.dark-mode .calendar-focus-title,
+        body.pro-mode.dark-mode .calendar-focus-month,
+        body.pro-mode.dark-mode .calendar-summary-copy span { color: var(--text-muted); }
+        body.pro-mode.dark-mode .calendar-card .calendar-header { background: transparent; color: var(--text-muted); }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell {
+            background: transparent;
+            border-color: transparent;
+        }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            background: rgba(58, 49, 87, 0.72);
+            box-shadow: 4px 5px 12px rgba(0, 0, 0, 0.24);
+        }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.cal-selected {
+            background: linear-gradient(145deg, #3d335e, var(--surface-3));
+            border-color: rgba(255, 154, 112, 0.42);
+            box-shadow: 7px 8px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+        body.pro-mode.dark-mode .calendar-card .calendar-date { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.is-weekend .calendar-date,
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.cal-selected .calendar-date { color: #ffb08c; }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.is-other-month .calendar-date { color: #776c99; }
+        body.pro-mode.dark-mode .calendar-day-summary { color: var(--text-color); }
+        body.pro-mode.dark-mode .calendar-add-btn {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: #ffb08c;
+            box-shadow: 8px 9px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+
+        @media (max-width: 768px) {
+            .calendar-card { padding: 16px 12px; border-radius: 24px; margin-bottom: 20px; }
+            .calendar-toolbar { align-items: stretch; }
+            .calendar-view-btn { min-width: 64px; padding: 8px 16px; }
+            .calendar-edit-toggle { padding: 6px 10px; }
+            .calendar-edit-toggle span[data-i18n="cal_edit_mode"] { font-size: 13px; }
+            .calendar-focus { padding: 14px 2px 16px; }
+            .calendar-focus-day { font-size: 58px; }
+            .calendar-focus-title { font-size: 13px; }
+            .calendar-focus-weekday { font-size: 20px; }
+            .calendar-focus-month { font-size: 13px; }
+            .calendar-card .calendar-container { padding: 8px 6px; border-radius: 20px; }
+            .calendar-card .calendar-grid { gap: 3px; }
+            .calendar-card .calendar-cell { min-height: 64px; padding: 5px 3px; border-radius: 13px; }
+            .calendar-card .calendar-grid.is-week-view .calendar-cell { min-height: 82px; }
+            .calendar-card .calendar-date { font-size: 13px; }
+            .calendar-card .calendar-record { font-size: 11px; padding: 3px 1px; }
+            .calendar-summary-row { gap: 10px; margin-top: 12px; }
+            .calendar-day-summary { min-height: 56px; padding: 9px 13px; border-radius: 17px; }
+            .calendar-summary-copy { gap: 5px; }
+            .calendar-summary-copy strong { font-size: 14px; }
+            .calendar-summary-copy span { font-size: 12px; }
+            .calendar-add-btn { width: 56px; min-height: 56px; font-size: 29px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .calendar-view-enter .calendar-grid { animation: none; }
+            .calendar-card .calendar-cell,
+            .calendar-view-btn,
+            .calendar-add-btn { transition: none; }
+        }
+
+        /* ================= v3.3 全介面柔和立體 UI =================
+           設計語言：外層卡片浮起、輸入與資料托盤凹陷、主要操作做成膠囊，
+           珊瑚橘只負責選取與警示，紫色保留品牌與主要金額。 */
+        :root {
+            --soft-bg: #edf0f6;
+            --soft-surface: #f4f6fa;
+            --soft-surface-strong: #ffffff;
+            --soft-tray: #e9edf4;
+            --soft-text: #252936;
+            --soft-text-secondary: #4b5265;
+            --soft-text-muted: #5f677c;
+            --soft-accent: #f0643c;
+            --soft-accent-soft: #fff0ea;
+            --soft-shadow-raised:
+                16px 20px 42px rgba(94, 72, 132, 0.14),
+                -12px -12px 30px rgba(255, 255, 255, 0.92),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --soft-shadow-small:
+                7px 8px 18px rgba(94, 72, 132, 0.13),
+                -5px -5px 12px rgba(255, 255, 255, 0.92),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            --soft-shadow-inset:
+                inset 6px 6px 14px rgba(94, 72, 132, 0.14),
+                inset -6px -6px 14px rgba(255, 255, 255, 0.92);
+            --soft-shadow-pressed:
+                inset 5px 5px 12px rgba(94, 72, 132, 0.16),
+                inset -5px -5px 12px rgba(255, 255, 255, 0.9);
+        }
+        body {
+            background:
+                radial-gradient(900px 480px at 15% -120px, rgba(255, 255, 255, 0.95), transparent 68%),
+                radial-gradient(760px 420px at 100% 0, rgba(255, 154, 112, 0.10), transparent 62%),
+                var(--soft-bg);
+            color: var(--soft-text);
+        }
+        .container {
+            max-width: 1180px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 36px;
+            background: linear-gradient(145deg, #f7f9fc 0%, #edf0f6 100%);
+            box-shadow: var(--soft-shadow-raised);
+        }
+        h3 { color: var(--soft-text); letter-spacing: -0.01em; }
+        .header-section {
+            border-bottom: 0;
+            padding: 4px 2px 22px;
+            margin-bottom: 26px;
+        }
+        body.pro-mode .header-section::after {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(94, 72, 132, 0.24), rgba(240, 100, 60, 0.28), transparent);
+            box-shadow: none;
+        }
+        .editable-title {
+            color: var(--soft-text);
+            border: 1px solid transparent;
+            border-radius: 18px;
+            padding: 8px 12px;
+            margin-left: -12px;
+        }
+        .editable-title:hover, .editable-title:focus {
+            border-color: rgba(255, 255, 255, 0.8);
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .btn-lang, .designer-tag, .btn-dark-toggle {
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+            box-shadow: var(--soft-shadow-small);
+        }
+        .btn-lang { padding: 8px 15px; }
+        .designer-tag { padding: 8px 14px; }
+        .btn-lang:hover, .designer-tag:hover, .btn-dark-toggle:hover {
+            background: linear-gradient(145deg, #ffffff, #f4f6fa);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+        .btn-lang:active, .designer-tag:active, .btn-dark-toggle:active {
+            transform: scale(0.97);
+            box-shadow: var(--soft-shadow-pressed);
+        }
+        body.pro-mode .designer-tag {
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+        }
+        .pro-switch-box.revealed {
+            padding: 5px 7px;
+            border-radius: 999px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .avatar-circle {
+            border: 6px solid #f7f9fc;
+            background: var(--soft-tray);
+            box-shadow:
+                12px 14px 30px rgba(94, 72, 132, 0.18),
+                -9px -9px 22px rgba(255, 255, 255, 0.95);
+        }
+        .avatar-circle:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                15px 18px 36px rgba(94, 72, 132, 0.20),
+                -10px -10px 24px rgba(255, 255, 255, 0.95);
+        }
+        .name-pill {
+            border: 1px solid rgba(255, 255, 255, 0.86);
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-small);
+            padding: 6px 14px;
+        }
+        .name-input { color: var(--soft-text); }
+        .avatar-menu, .crop-modal {
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 26px;
+            background: linear-gradient(145deg, #fbfcfe, #eef1f6);
+            box-shadow: var(--soft-shadow-raised);
+        }
+        .menu-btn { border-radius: 16px; color: var(--soft-text-secondary); }
+        .menu-btn:hover {
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+            color: var(--soft-text);
+        }
+        .crop-stage {
+            border: 6px solid #f7f9fc;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset), var(--soft-shadow-small);
+        }
+
+        .filter-box, .incentive-card, .card, .section-card, .cloud-section {
+            border: 1px solid rgba(255, 255, 255, 0.74);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #fbfcfe 0%, #f1f3f8 100%);
+            box-shadow: var(--soft-shadow-raised);
+        }
+        .filter-box, .incentive-card { padding: 22px; }
+        .card, .section-card { padding: 22px; }
+        .section-card { margin-bottom: 25px; }
+        .cloud-section { padding: 22px; }
+        .collapsible-header, .incentive-header, .quick-toggle-header {
+            min-height: 44px;
+            border-radius: 18px;
+        }
+        .toggle-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-accent);
+            box-shadow: var(--soft-shadow-small);
+            flex: 0 0 auto;
+        }
+        .period-range-box, .toggle-switch-group, .main-type-switch-bar,
+        .quick-setting-box, .inc-settings-body, .inc-settings-group,
+        .incentive-box, .trend-indicator-card, .salary-rate-summary,
+        .quick-add-preview, .disclaimer-box {
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            border-radius: 20px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .period-range-box { padding: 14px 16px; color: var(--soft-text-secondary); }
+        .toggle-switch-group { padding: 13px 15px; }
+        .salary-rate-summary { padding: 16px 18px; margin-top: 20px; }
+        .summary-row { border-top-color: rgba(94, 72, 132, 0.14); }
+        .incentive-box.total {
+            border-color: rgba(255, 255, 255, 0.8);
+            background: linear-gradient(145deg, #ffffff, #f3eefc);
+            box-shadow: var(--soft-shadow-small);
+        }
+        .inc-settings-group { background: rgba(255, 255, 255, 0.42); }
+        .inc-settings-toggle {
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-small);
+            padding: 11px 16px;
+        }
+        .incentive-period-tag, .gate-pill, .incentive-badge, .quick-sound-status {
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 999px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .gate-pill.ok, .incentive-badge.pass { background: #e9f7ee; color: #1d7a49; }
+        .gate-pill.ng, .incentive-badge.fail { background: var(--soft-accent-soft); color: #b94727; }
+
+        .form-group label, .rate-grid label, .inc-field-row label,
+        .quick-name-row label, .quick-sound-top label {
+            color: var(--soft-text-secondary);
+        }
+        .form-group input[type="number"], .form-group input[type="date"],
+        .form-group input[type="text"], .form-group select,
+        .dynamic-row input[type="text"], .dynamic-row input[type="number"],
+        .filter-box select, .inc-input, .inline-hour-edit, .inline-day-edit,
+        .quick-name-row input {
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            border-radius: 16px;
+            background: var(--soft-tray);
+            color: var(--soft-text);
+            box-shadow: var(--soft-shadow-inset);
+            outline: none;
+            transition: box-shadow 0.22s ease, background 0.22s ease, transform 0.22s ease;
+        }
+        .filter-box select { border-radius: 999px; padding-left: 20px; }
+        .inc-input, .inline-hour-edit, .inline-day-edit { border-radius: 999px; }
+        .form-group input:focus, .form-group select:focus,
+        .dynamic-row input:focus, .filter-box select:focus,
+        .inc-input:focus, .inline-hour-edit:focus, .inline-day-edit:focus,
+        .quick-name-row input:focus {
+            border-color: rgba(240, 100, 60, 0.42);
+            background: #f7f9fc;
+            box-shadow:
+                var(--soft-shadow-inset),
+                0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+        input[type="date"] { color: var(--soft-text); -webkit-text-fill-color: var(--soft-text); }
+        .dynamic-row {
+            padding: 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.38);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        button, .btn-import { -webkit-tap-highlight-color: transparent; }
+        .btn-submit, .quick-add-btn, .btn-export, .crop-btn.primary {
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #7a5cab, #5e4884);
+            color: #fff;
+            box-shadow:
+                10px 12px 26px rgba(94, 72, 132, 0.28),
+                -6px -6px 16px rgba(255, 255, 255, 0.82),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .btn-submit:hover, .quick-add-btn:hover, .btn-export:hover, .crop-btn.primary:hover {
+            background: linear-gradient(145deg, #8668ba, #684f91);
+            transform: translateY(-1px);
+        }
+        .btn-submit:active, .quick-add-btn:active, .btn-export:active, .crop-btn.primary:active {
+            transform: scale(0.985);
+            box-shadow: inset 6px 6px 14px rgba(43, 30, 68, 0.28), inset -4px -4px 10px rgba(255, 255, 255, 0.16);
+        }
+        .quick-add-btn.is-triggered { background: linear-gradient(145deg, #43c47d, #28a866); }
+        .btn-add, .btn-import, .quick-sound-btn, .crop-btn.secondary, .btn-reset-inc {
+            border: 1px solid rgba(255, 255, 255, 0.84);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+            box-shadow: var(--soft-shadow-small);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .btn-add:hover, .btn-import:hover, .quick-sound-btn:hover,
+        .crop-btn.secondary:hover, .btn-reset-inc:hover {
+            background: linear-gradient(145deg, #ffffff, #f5f7fb);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+        .btn-add:active, .btn-import:active, .quick-sound-btn:active,
+        .crop-btn.secondary:active, .btn-reset-inc:active {
+            transform: scale(0.98);
+            box-shadow: var(--soft-shadow-pressed);
+        }
+        .btn-small-del, .quick-del-btn {
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #fff0ea);
+            color: #d95f35;
+            box-shadow: var(--soft-shadow-small);
+        }
+        .btn-small-del:hover, .quick-del-btn:hover {
+            background: linear-gradient(145deg, #ff9a70, #f0643c);
+            color: #fff;
+        }
+        .quick-add-preview { border-radius: 999px; padding: 10px 16px; }
+        .quick-del-btn { padding-inline: 16px; }
+
+        .switch-slider, .pro-slider {
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .switch-slider::before, .pro-slider::before {
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: 3px 4px 9px rgba(94, 72, 132, 0.20), -2px -2px 6px rgba(255, 255, 255, 0.92);
+        }
+        .switch-control input:checked + .switch-slider { background: linear-gradient(145deg, #7a5cab, #5e4884); }
+        .switch-control.switch-danger input:checked + .switch-slider,
+        .switch-control.switch-main-type input:checked + .switch-slider {
+            background: linear-gradient(145deg, #ff9a70, #f0643c);
+        }
+        .switch-control.switch-night input:checked + .switch-slider {
+            background: linear-gradient(145deg, #b678d8, #8e4fb8);
+        }
+        .main-type-switch-bar {
+            border-radius: 999px;
+            padding: 7px 10px;
+            gap: 8px;
+        }
+        .main-type-switch-bar .mt-side {
+            padding: 8px 14px;
+            border-radius: 999px;
+            color: var(--soft-text-muted);
+            transition: color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+        }
+        .main-type-switch-bar .mt-side.active {
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-small);
+        }
+        .filter-box .incentive-toggle-bar label {
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-small);
+            color: var(--soft-text-secondary);
+        }
+
+        .summary-dashboard {
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            border-radius: 28px;
+            background: var(--soft-tray);
+            color: var(--soft-text);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .dashboard-item {
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            border-radius: 22px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-small);
+        }
+        .dashboard-item .title { color: var(--soft-text-muted); font-weight: 650; }
+        .dashboard-item .value { color: var(--soft-text); font-variant-numeric: tabular-nums; }
+        .dashboard-item .val-plus { color: #1d7a49; }
+        .dashboard-item .val-minus { color: #d95f35; }
+        .dashboard-item.final {
+            border-color: rgba(255, 255, 255, 0.34);
+            background: linear-gradient(135deg, #7a5cab 0%, #5e4884 58%, #8a4f78 100%);
+            box-shadow:
+                12px 14px 30px rgba(94, 72, 132, 0.30),
+                -7px -7px 18px rgba(255, 255, 255, 0.82),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .dashboard-item.final .title { color: #e8def8; }
+        .dashboard-item.final .value { color: #fff; letter-spacing: -0.02em; }
+        .trend-indicator-card { border-style: solid; }
+        .trend-indicator-value { color: var(--soft-text); letter-spacing: -0.035em; }
+        .trend-indicator-sub {
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 999px;
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .chart-container {
+            padding: 18px 14px 8px;
+            border-radius: 22px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+        }
+        .chart-bars { border-bottom: 0; }
+        .bar {
+            border-radius: 999px 999px 8px 8px;
+            background: linear-gradient(180deg, rgba(183, 156, 237, 0.72), rgba(94, 72, 132, 0.28));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        }
+        .bar:hover, .bar.active {
+            background: linear-gradient(180deg, #ff9a70, #f0643c);
+            box-shadow: 5px 7px 16px rgba(240, 100, 60, 0.24);
+        }
+        .bar-val { color: var(--soft-text); }
+        .chart-label { color: var(--soft-text-muted); }
+
+        .table-scroll {
+            overflow-x: auto;
+            border-radius: 22px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-shadow-inset);
+            padding: 8px;
+        }
+        .record-table {
+            border-collapse: separate;
+            border-spacing: 0 6px;
+        }
+        .record-table th {
+            background: transparent !important;
+            color: var(--soft-text-muted) !important;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+        }
+        .record-table td {
+            background: rgba(255, 255, 255, 0.58);
+            border-bottom: 0;
+            color: var(--soft-text-secondary);
+        }
+        .record-table tbody tr td:first-child { border-radius: 16px 0 0 16px; }
+        .record-table tbody tr td:last-child { border-radius: 0 16px 16px 0; }
+        .record-table tbody tr:hover td { background: rgba(255, 255, 255, 0.92); }
+        .badge-ot, .badge-leave {
+            display: inline-flex;
+            padding: 5px 11px;
+            border-radius: 999px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+        .badge-ot { background: #e9f7ee; color: #1d7a49; }
+        .badge-leave { background: var(--soft-accent-soft); color: #b94727; }
+        .date-col { color: var(--primary-color); }
+        .detail-col { color: var(--soft-text-secondary); }
+        .disclaimer-box { color: var(--soft-text-muted); }
+        .undo-toast, .pro-toast {
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text);
+            box-shadow: var(--soft-shadow-raised);
+        }
+        .undo-toast button { color: var(--soft-accent); }
+        button:focus-visible, .btn-import:focus-visible, [tabindex]:focus-visible {
+            outline: 3px solid rgba(240, 100, 60, 0.42);
+            outline-offset: 3px;
+        }
+
+        /* 深色模式：保留分層，只把光影換成深色版本 */
+        body.pro-mode.dark-mode {
+            background:
+                radial-gradient(900px 480px at 15% -120px, rgba(124, 92, 191, 0.24), transparent 68%),
+                var(--bg-page);
+        }
+        body.pro-mode.dark-mode .container {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #1d1830, var(--surface-0));
+            box-shadow: 20px 24px 54px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        body.pro-mode.dark-mode .filter-box,
+        body.pro-mode.dark-mode .incentive-card,
+        body.pro-mode.dark-mode .card,
+        body.pro-mode.dark-mode .section-card,
+        body.pro-mode.dark-mode .cloud-section,
+        body.pro-mode.dark-mode .avatar-menu,
+        body.pro-mode.dark-mode .crop-modal {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #251e3c, var(--surface-1));
+            box-shadow: var(--shadow-raised);
+        }
+        body.pro-mode.dark-mode .period-range-box,
+        body.pro-mode.dark-mode .toggle-switch-group,
+        body.pro-mode.dark-mode .main-type-switch-bar,
+        body.pro-mode.dark-mode .quick-setting-box,
+        body.pro-mode.dark-mode .inc-settings-body,
+        body.pro-mode.dark-mode .incentive-box,
+        body.pro-mode.dark-mode .trend-indicator-card,
+        body.pro-mode.dark-mode .salary-rate-summary,
+        body.pro-mode.dark-mode .quick-add-preview,
+        body.pro-mode.dark-mode .disclaimer-box,
+        body.pro-mode.dark-mode .summary-dashboard,
+        body.pro-mode.dark-mode .chart-container,
+        body.pro-mode.dark-mode .table-scroll {
+            border-color: var(--border-subtle);
+            background: var(--surface-inset);
+            box-shadow: inset 6px 6px 14px rgba(0, 0, 0, 0.28), inset -4px -4px 10px rgba(255, 255, 255, 0.035);
+        }
+        body.pro-mode.dark-mode .inc-settings-group {
+            border-color: var(--border-subtle);
+            background: rgba(51, 43, 77, 0.48);
+            box-shadow: none;
+        }
+        body.pro-mode.dark-mode .form-group input[type="number"],
+        body.pro-mode.dark-mode .form-group input[type="date"],
+        body.pro-mode.dark-mode .form-group input[type="text"],
+        body.pro-mode.dark-mode .form-group select,
+        body.pro-mode.dark-mode .dynamic-row input[type="text"],
+        body.pro-mode.dark-mode .dynamic-row input[type="number"],
+        body.pro-mode.dark-mode .filter-box select,
+        body.pro-mode.dark-mode .inc-input,
+        body.pro-mode.dark-mode .inline-hour-edit,
+        body.pro-mode.dark-mode .inline-day-edit,
+        body.pro-mode.dark-mode .quick-name-row input {
+            border-color: var(--border-subtle);
+            background: var(--surface-inset);
+            color: var(--text-strong);
+            box-shadow: inset 5px 5px 12px rgba(0, 0, 0, 0.30), inset -3px -3px 8px rgba(255, 255, 255, 0.035);
+        }
+        body.pro-mode.dark-mode input[type="date"] {
+            color: var(--text-strong);
+            -webkit-text-fill-color: var(--text-strong);
+            color-scheme: dark;
+        }
+        body.pro-mode.dark-mode .btn-lang,
+        body.pro-mode.dark-mode .designer-tag,
+        body.pro-mode.dark-mode .btn-dark-toggle,
+        body.pro-mode.dark-mode .name-pill,
+        body.pro-mode.dark-mode .toggle-icon,
+        body.pro-mode.dark-mode .btn-add,
+        body.pro-mode.dark-mode .btn-import,
+        body.pro-mode.dark-mode .quick-sound-btn,
+        body.pro-mode.dark-mode .crop-btn.secondary,
+        body.pro-mode.dark-mode .btn-reset-inc,
+        body.pro-mode.dark-mode .inc-settings-toggle,
+        body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label,
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-side.active {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: var(--text-secondary);
+            box-shadow: 6px 7px 16px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .avatar-circle {
+            border-color: var(--surface-1);
+            background: var(--surface-inset);
+            box-shadow: 12px 14px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        body.pro-mode.dark-mode .dashboard-item {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #332b4d, var(--surface-2));
+            box-shadow: 6px 7px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .dashboard-item .title { color: var(--text-muted); }
+        body.pro-mode.dark-mode .dashboard-item .value { color: var(--text-strong); }
+        body.pro-mode.dark-mode .dashboard-item .val-plus { color: #6ff0aa; }
+        body.pro-mode.dark-mode .dashboard-item .val-minus { color: #ffb08c; }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            background: linear-gradient(135deg, #8b6fc4, #6847ad 58%, #7c4a72);
+            box-shadow: 12px 14px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        body.pro-mode.dark-mode .record-table th {
+            background: transparent !important;
+            color: var(--text-muted) !important;
+        }
+        body.pro-mode.dark-mode .record-table td {
+            background: rgba(51, 43, 77, 0.52);
+            color: var(--text-secondary);
+        }
+        body.pro-mode.dark-mode .record-table tbody tr:hover td { background: rgba(58, 49, 87, 0.82); }
+        body.pro-mode.dark-mode .undo-toast,
+        body.pro-mode.dark-mode .pro-toast {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: var(--text-strong);
+            box-shadow: var(--shadow-raised);
+        }
+        body.pro-mode.dark-mode .menu-btn { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .menu-btn:hover {
+            background: var(--surface-inset);
+            color: var(--text-strong);
+            box-shadow: inset 5px 5px 12px rgba(0, 0, 0, 0.28);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 18px 14px; border-radius: 28px; }
+            .filter-box, .incentive-card, .card, .section-card, .cloud-section {
+                padding: 18px 15px;
+                border-radius: 24px;
+                box-shadow:
+                    10px 13px 28px rgba(94, 72, 132, 0.13),
+                    -8px -8px 20px rgba(255, 255, 255, 0.9),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            }
+            .summary-dashboard { padding: 12px; border-radius: 24px; }
+            .dashboard-item { border-radius: 19px; }
+            .main-type-switch-bar { padding: 6px; gap: 4px; }
+            .main-type-switch-bar .mt-side { padding: 8px 10px; }
+            .table-scroll { padding: 5px; border-radius: 19px; }
+            .record-table { border-spacing: 0 5px; }
+            .btn-submit, .quick-add-btn { min-height: 54px; }
+            .avatar-circle { border-width: 5px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn-lang, .designer-tag, .btn-dark-toggle, .btn-submit,
+            .quick-add-btn, .btn-export, .btn-add, .btn-import,
+            .quick-sound-btn, .avatar-circle, .bar { transition: none; }
+        }
+
+        .salary-rate-summary span { color: var(--soft-text-secondary) !important; }
+        .salary-rate-summary strong { color: var(--soft-text) !important; font-variant-numeric: tabular-nums; }
+        .salary-rate-summary #hourlyRateDisplay { color: #b94727 !important; }
+        .salary-rate-summary #nightHourlyRateDisplay { color: #7c3fa0 !important; }
+        .cloud-section h4 { color: var(--soft-text) !important; }
+        .cloud-section p { color: var(--soft-text-muted) !important; }
+        #btnClearMemory {
+            padding: 10px 16px !important;
+            border: 1px solid rgba(255, 255, 255, 0.82) !important;
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #fff0ea) !important;
+            color: #b94727 !important;
+            text-decoration: none !important;
+            box-shadow: var(--soft-shadow-small);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        #btnClearMemory:hover { transform: translateY(-1px); }
+        #btnClearMemory:active { transform: scale(0.98); box-shadow: var(--soft-shadow-pressed); }
+        body.pro-mode.dark-mode .salary-rate-summary span,
+        body.pro-mode.dark-mode .cloud-section p { color: var(--text-muted) !important; }
+        body.pro-mode.dark-mode .salary-rate-summary strong,
+        body.pro-mode.dark-mode .cloud-section h4 { color: var(--text-strong) !important; }
+        body.pro-mode.dark-mode .salary-rate-summary #hourlyRateDisplay { color: #ffb08c !important; }
+        body.pro-mode.dark-mode .salary-rate-summary #nightHourlyRateDisplay { color: #d0a2ff !important; }
+        body.pro-mode.dark-mode #btnClearMemory {
+            border-color: var(--border-strong) !important;
+            background: linear-gradient(145deg, #3a3157, var(--surface-3)) !important;
+            color: #ffb08c !important;
+            box-shadow: 6px 7px 16px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* ================= v3.3.1 依元件大小分級的陰影 =================
+           原本小控制項共用大卡片陰影，滑桿與膠囊會出現過寬的暈影。
+           這裡改成五級尺度：小元件只保留貼身的明暗邊，大面積才使用較寬的柔影。 */
+        :root {
+            --soft-shadow-xs:
+                2px 3px 7px rgba(94, 72, 132, 0.11),
+                -2px -2px 5px rgba(255, 255, 255, 0.88),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            --soft-shadow-sm:
+                4px 5px 11px rgba(94, 72, 132, 0.12),
+                -3px -3px 8px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            --soft-shadow-md:
+                7px 9px 20px rgba(94, 72, 132, 0.13),
+                -5px -5px 13px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.94);
+            --soft-shadow-lg:
+                11px 14px 30px rgba(94, 72, 132, 0.13),
+                -8px -8px 20px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --soft-shadow-xl:
+                16px 20px 42px rgba(94, 72, 132, 0.13),
+                -11px -11px 28px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --soft-inset-xs:
+                inset 2px 2px 5px rgba(94, 72, 132, 0.13),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+            --soft-inset-sm:
+                inset 3px 3px 8px rgba(94, 72, 132, 0.12),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+            --soft-inset-md:
+                inset 5px 5px 12px rgba(94, 72, 132, 0.12),
+                inset -5px -5px 12px rgba(255, 255, 255, 0.9);
+            --soft-inset-lg:
+                inset 7px 7px 16px rgba(94, 72, 132, 0.12),
+                inset -7px -7px 16px rgba(255, 255, 255, 0.9);
+            --soft-pressed-xs:
+                inset 2px 2px 5px rgba(94, 72, 132, 0.16),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+            --soft-pressed-sm:
+                inset 3px 3px 8px rgba(94, 72, 132, 0.15),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+            --soft-shadow-raised: var(--soft-shadow-lg);
+            --soft-shadow-small: var(--soft-shadow-sm);
+            --soft-shadow-inset: var(--soft-inset-sm);
+            --soft-shadow-pressed: var(--soft-pressed-sm);
+        }
+
+        /* 最大面積：主容器保留寬柔影 */
+        .container { box-shadow: var(--soft-shadow-xl); }
+
+        /* 大區塊：比主容器收一級 */
+        .filter-box, .incentive-card, .card, .section-card, .cloud-section,
+        .calendar-card, .avatar-menu, .crop-modal, .undo-toast, .pro-toast {
+            box-shadow: var(--soft-shadow-lg);
+        }
+
+        /* 中型托盤與金額區 */
+        .summary-dashboard, .chart-container, .table-scroll,
+        .calendar-card .calendar-container, .calendar-day-summary {
+            box-shadow: var(--soft-inset-md);
+        }
+        .dashboard-item, .dashboard-item.final, .avatar-circle {
+            box-shadow: var(--soft-shadow-md);
+        }
+        .avatar-circle:hover { box-shadow: var(--soft-shadow-lg); }
+        .calendar-add-btn { box-shadow: var(--soft-shadow-md); }
+
+        /* 一般輸入與巢狀面板：只用貼身凹影 */
+        .form-group input[type="number"], .form-group input[type="date"],
+        .form-group input[type="text"], .form-group select,
+        .dynamic-row input[type="text"], .dynamic-row input[type="number"],
+        .filter-box select, .quick-name-row input,
+        .period-range-box, .toggle-switch-group, .quick-setting-box,
+        .inc-settings-body, .inc-settings-group, .incentive-box,
+        .trend-indicator-card, .salary-rate-summary, .quick-add-preview,
+        .disclaimer-box, .editable-title:hover, .editable-title:focus {
+            box-shadow: var(--soft-inset-sm);
+        }
+        .form-group input:focus, .form-group select:focus,
+        .dynamic-row input:focus, .filter-box select:focus,
+        .quick-name-row input:focus {
+            box-shadow: var(--soft-inset-sm), 0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+
+        /* 小型數字欄、標籤與分段切換 */
+        .inc-input, .inline-hour-edit, .inline-day-edit,
+        .calendar-view-switch, .main-type-switch-bar,
+        .incentive-period-tag, .gate-pill, .incentive-badge,
+        .quick-sound-status, .trend-indicator-sub, .pro-switch-box.revealed {
+            box-shadow: var(--soft-inset-xs);
+        }
+        .inc-input:focus, .inline-hour-edit:focus, .inline-day-edit:focus {
+            box-shadow: var(--soft-inset-xs), 0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+
+        /* 小型浮起控制項 */
+        .btn-lang, .designer-tag, .btn-dark-toggle, .name-pill, .toggle-icon,
+        .btn-add, .btn-import, .quick-sound-btn, .crop-btn.secondary,
+        .btn-reset-inc, .btn-small-del, .quick-del-btn, .inc-settings-toggle,
+        .filter-box .incentive-toggle-bar label,
+        .main-type-switch-bar .mt-side.active, .calendar-view-btn.is-active,
+        .calendar-edit-toggle, #btnClearMemory {
+            box-shadow: var(--soft-shadow-xs);
+        }
+        .btn-lang:active, .designer-tag:active, .btn-dark-toggle:active,
+        .btn-add:active, .btn-import:active, .quick-sound-btn:active,
+        .crop-btn.secondary:active, .btn-reset-inc:active,
+        #btnClearMemory:active, .calendar-add-btn:active {
+            box-shadow: var(--soft-pressed-xs);
+        }
+
+        /* 全寬主要按鈕：中型陰影，不再用大卡片尺度 */
+        .btn-submit, .quick-add-btn, .btn-export, .crop-btn.primary {
+            box-shadow:
+                6px 8px 18px rgba(94, 72, 132, 0.24),
+                -4px -4px 10px rgba(255, 255, 255, 0.78),
+                inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+        .btn-submit:active, .quick-add-btn:active,
+        .btn-export:active, .crop-btn.primary:active {
+            box-shadow:
+                inset 4px 4px 10px rgba(43, 30, 68, 0.26),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.14);
+        }
+
+        /* 滑桿：軌道與圓鈕都改為貼身陰影，並降低漸層明暗差 */
+        .switch-slider, .pro-slider {
+            box-shadow: var(--soft-inset-xs);
+        }
+        .switch-slider::before, .pro-slider::before {
+            box-shadow:
+                1px 2px 4px rgba(94, 72, 132, 0.20),
+                -1px -1px 3px rgba(255, 255, 255, 0.9);
+        }
+        .switch-control input:checked + .switch-slider {
+            background: linear-gradient(145deg, #7d67a8, #6a5495);
+        }
+        .switch-control.switch-danger input:checked + .switch-slider,
+        .switch-control.switch-main-type input:checked + .switch-slider {
+            background: linear-gradient(145deg, #f58a66, #e96f47);
+        }
+        .switch-control.switch-night input:checked + .switch-slider {
+            background: linear-gradient(145deg, #a76fc6, #9558b4);
+        }
+        .switch-control input:focus-visible + .switch-slider {
+            box-shadow: var(--soft-inset-xs), 0 0 0 3px rgba(240, 100, 60, 0.20);
+        }
+
+        /* 月曆小元件 */
+        .calendar-card .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            box-shadow: var(--soft-shadow-xs);
+            transform: none;
+        }
+        .calendar-card .calendar-cell.cal-selected {
+            box-shadow: var(--soft-shadow-sm);
+            transform: translateY(-1px);
+        }
+        .calendar-card .dt-badge {
+            box-shadow: 1px 2px 4px rgba(37, 41, 54, 0.14);
+        }
+        .menu-btn:hover, .crop-stage {
+            box-shadow: var(--soft-inset-sm);
+        }
+        .bar:hover, .bar.active {
+            box-shadow: 3px 4px 9px rgba(240, 100, 60, 0.20);
+        }
+
+        /* 深色模式同步分級 */
+        body.pro-mode.dark-mode .container {
+            box-shadow: 16px 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        body.pro-mode.dark-mode .filter-box,
+        body.pro-mode.dark-mode .incentive-card,
+        body.pro-mode.dark-mode .card,
+        body.pro-mode.dark-mode .section-card,
+        body.pro-mode.dark-mode .cloud-section,
+        body.pro-mode.dark-mode .calendar-card,
+        body.pro-mode.dark-mode .avatar-menu,
+        body.pro-mode.dark-mode .crop-modal,
+        body.pro-mode.dark-mode .undo-toast,
+        body.pro-mode.dark-mode .pro-toast {
+            box-shadow: 11px 14px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .summary-dashboard,
+        body.pro-mode.dark-mode .chart-container,
+        body.pro-mode.dark-mode .table-scroll,
+        body.pro-mode.dark-mode .calendar-card .calendar-container,
+        body.pro-mode.dark-mode .calendar-day-summary {
+            box-shadow: inset 5px 5px 12px rgba(0, 0, 0, 0.26), inset -3px -3px 8px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .period-range-box,
+        body.pro-mode.dark-mode .toggle-switch-group,
+        body.pro-mode.dark-mode .quick-setting-box,
+        body.pro-mode.dark-mode .inc-settings-body,
+        body.pro-mode.dark-mode .incentive-box,
+        body.pro-mode.dark-mode .trend-indicator-card,
+        body.pro-mode.dark-mode .salary-rate-summary,
+        body.pro-mode.dark-mode .quick-add-preview,
+        body.pro-mode.dark-mode .disclaimer-box,
+        body.pro-mode.dark-mode .form-group input[type="number"],
+        body.pro-mode.dark-mode .form-group input[type="date"],
+        body.pro-mode.dark-mode .form-group input[type="text"],
+        body.pro-mode.dark-mode .form-group select,
+        body.pro-mode.dark-mode .dynamic-row input[type="text"],
+        body.pro-mode.dark-mode .dynamic-row input[type="number"],
+        body.pro-mode.dark-mode .filter-box select,
+        body.pro-mode.dark-mode .quick-name-row input {
+            box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.27), inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .inc-input,
+        body.pro-mode.dark-mode .inline-hour-edit,
+        body.pro-mode.dark-mode .inline-day-edit,
+        body.pro-mode.dark-mode .calendar-view-switch,
+        body.pro-mode.dark-mode .main-type-switch-bar,
+        body.pro-mode.dark-mode .switch-slider,
+        body.pro-mode.dark-mode .pro-slider {
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.28), inset -1px -1px 4px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .switch-slider::before,
+        body.pro-mode.dark-mode .pro-slider::before {
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        body.pro-mode.dark-mode .btn-lang,
+        body.pro-mode.dark-mode .designer-tag,
+        body.pro-mode.dark-mode .btn-dark-toggle,
+        body.pro-mode.dark-mode .name-pill,
+        body.pro-mode.dark-mode .toggle-icon,
+        body.pro-mode.dark-mode .btn-add,
+        body.pro-mode.dark-mode .btn-import,
+        body.pro-mode.dark-mode .quick-sound-btn,
+        body.pro-mode.dark-mode .crop-btn.secondary,
+        body.pro-mode.dark-mode .btn-reset-inc,
+        body.pro-mode.dark-mode .inc-settings-toggle,
+        body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label,
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-side.active,
+        body.pro-mode.dark-mode .calendar-view-btn.is-active,
+        body.pro-mode.dark-mode #btnClearMemory {
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .dashboard-item,
+        body.pro-mode.dark-mode .avatar-circle,
+        body.pro-mode.dark-mode .calendar-add-btn {
+            box-shadow: 7px 9px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            box-shadow: 8px 10px 22px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.cal-selected {
+            box-shadow: 4px 5px 11px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        @media (max-width: 768px) {
+            .container { box-shadow: var(--soft-shadow-lg); }
+            .filter-box, .incentive-card, .card, .section-card,
+            .cloud-section, .calendar-card {
+                box-shadow: var(--soft-shadow-md);
+            }
+            .summary-dashboard, .calendar-card .calendar-container,
+            .calendar-day-summary, .table-scroll, .chart-container {
+                box-shadow: var(--soft-inset-sm);
+            }
+            .dashboard-item, .dashboard-item.final {
+                box-shadow: var(--soft-shadow-sm);
+            }
+        }
+
+        /* ================= v3.3.2 徽章、趨勢膠囊與最終金額修正 ================= */
+        /* 1. ✦ PRO 迷你徽章改為飽和紫橘漸層，不再與淺色膠囊融在一起 */
+        body.pro-mode .designer-tag::after {
+            color: #ffffff;
+            background: linear-gradient(135deg, #7a5cab 0%, #5e4884 58%, #e96f47 130%);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow:
+                2px 3px 7px rgba(94, 72, 132, 0.24),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34);
+            text-shadow: 0 1px 2px rgba(43, 30, 68, 0.28);
+        }
+        body.pro-mode.dark-mode .designer-tag::after {
+            color: #ffffff;
+            background: linear-gradient(135deg, #a987e8 0%, #7c5cbf 58%, #f58a66 130%);
+            border-color: rgba(255, 255, 255, 0.42);
+            box-shadow:
+                2px 3px 7px rgba(0, 0, 0, 0.34),
+                inset 0 1px 0 rgba(255, 255, 255, 0.30);
+        }
+
+        /* 2. 「較上月」膠囊位於凹陷卡片內，改為浮起，不再凹陷疊凹陷 */
+        .trend-indicator-sub {
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: var(--soft-shadow-xs);
+        }
+        .trend-indicator-sub.up {
+            background: linear-gradient(145deg, #ffffff, #ffe9df);
+            color: #b94727;
+        }
+        .trend-indicator-sub.down {
+            background: linear-gradient(145deg, #ffffff, #e2f5e9);
+            color: #1d7a49;
+        }
+        .trend-indicator-sub.flat {
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+        }
+        .trend-indicator-sub .ot-weekday { color: #087f8c; }
+        .trend-indicator-sub .ot-restday { color: #c2186b; }
+        body.pro-mode.dark-mode .trend-indicator-sub {
+            border-color: var(--border-strong);
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        }
+        body.pro-mode.dark-mode .trend-indicator-sub.up {
+            background: linear-gradient(145deg, #4a3650, #3d2c46);
+            color: #ffb08c;
+        }
+        body.pro-mode.dark-mode .trend-indicator-sub.down {
+            background: linear-gradient(145deg, #27473d, #223d36);
+            color: #6ff0aa;
+        }
+        body.pro-mode.dark-mode .trend-indicator-sub.flat {
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: var(--text-secondary);
+        }
+        body.pro-mode.dark-mode .trend-indicator-sub .ot-weekday { color: #67e8f9; }
+        body.pro-mode.dark-mode .trend-indicator-sub .ot-restday { color: #f9a8d4; }
+
+        /* 3. 最終實領與同區金額卡共用同一套邊框與陰影，不再像額外加了外框 */
+        .dashboard-item.final {
+            border: 1px solid transparent;
+            box-shadow: var(--soft-shadow-md);
+        }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            border: 1px solid transparent;
+            box-shadow: 7px 9px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        @media (max-width: 768px) {
+            .dashboard-item.final { box-shadow: var(--soft-shadow-sm); }
         }
