@@ -3401,3 +3401,270 @@
             color: #ffb08c !important;
             box-shadow: 6px 7px 16px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
+
+        /* ================= v3.3.1 依元件大小分級的陰影 =================
+           原本小控制項共用大卡片陰影，滑桿與膠囊會出現過寬的暈影。
+           這裡改成五級尺度：小元件只保留貼身的明暗邊，大面積才使用較寬的柔影。 */
+        :root {
+            --soft-shadow-xs:
+                2px 3px 7px rgba(94, 72, 132, 0.11),
+                -2px -2px 5px rgba(255, 255, 255, 0.88),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            --soft-shadow-sm:
+                4px 5px 11px rgba(94, 72, 132, 0.12),
+                -3px -3px 8px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            --soft-shadow-md:
+                7px 9px 20px rgba(94, 72, 132, 0.13),
+                -5px -5px 13px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.94);
+            --soft-shadow-lg:
+                11px 14px 30px rgba(94, 72, 132, 0.13),
+                -8px -8px 20px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --soft-shadow-xl:
+                16px 20px 42px rgba(94, 72, 132, 0.13),
+                -11px -11px 28px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --soft-inset-xs:
+                inset 2px 2px 5px rgba(94, 72, 132, 0.13),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+            --soft-inset-sm:
+                inset 3px 3px 8px rgba(94, 72, 132, 0.12),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+            --soft-inset-md:
+                inset 5px 5px 12px rgba(94, 72, 132, 0.12),
+                inset -5px -5px 12px rgba(255, 255, 255, 0.9);
+            --soft-inset-lg:
+                inset 7px 7px 16px rgba(94, 72, 132, 0.12),
+                inset -7px -7px 16px rgba(255, 255, 255, 0.9);
+            --soft-pressed-xs:
+                inset 2px 2px 5px rgba(94, 72, 132, 0.16),
+                inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+            --soft-pressed-sm:
+                inset 3px 3px 8px rgba(94, 72, 132, 0.15),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+            --soft-shadow-raised: var(--soft-shadow-lg);
+            --soft-shadow-small: var(--soft-shadow-sm);
+            --soft-shadow-inset: var(--soft-inset-sm);
+            --soft-shadow-pressed: var(--soft-pressed-sm);
+        }
+
+        /* 最大面積：主容器保留寬柔影 */
+        .container { box-shadow: var(--soft-shadow-xl); }
+
+        /* 大區塊：比主容器收一級 */
+        .filter-box, .incentive-card, .card, .section-card, .cloud-section,
+        .calendar-card, .avatar-menu, .crop-modal, .undo-toast, .pro-toast {
+            box-shadow: var(--soft-shadow-lg);
+        }
+
+        /* 中型托盤與金額區 */
+        .summary-dashboard, .chart-container, .table-scroll,
+        .calendar-card .calendar-container, .calendar-day-summary {
+            box-shadow: var(--soft-inset-md);
+        }
+        .dashboard-item, .dashboard-item.final, .avatar-circle {
+            box-shadow: var(--soft-shadow-md);
+        }
+        .avatar-circle:hover { box-shadow: var(--soft-shadow-lg); }
+        .calendar-add-btn { box-shadow: var(--soft-shadow-md); }
+
+        /* 一般輸入與巢狀面板：只用貼身凹影 */
+        .form-group input[type="number"], .form-group input[type="date"],
+        .form-group input[type="text"], .form-group select,
+        .dynamic-row input[type="text"], .dynamic-row input[type="number"],
+        .filter-box select, .quick-name-row input,
+        .period-range-box, .toggle-switch-group, .quick-setting-box,
+        .inc-settings-body, .inc-settings-group, .incentive-box,
+        .trend-indicator-card, .salary-rate-summary, .quick-add-preview,
+        .disclaimer-box, .editable-title:hover, .editable-title:focus {
+            box-shadow: var(--soft-inset-sm);
+        }
+        .form-group input:focus, .form-group select:focus,
+        .dynamic-row input:focus, .filter-box select:focus,
+        .quick-name-row input:focus {
+            box-shadow: var(--soft-inset-sm), 0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+
+        /* 小型數字欄、標籤與分段切換 */
+        .inc-input, .inline-hour-edit, .inline-day-edit,
+        .calendar-view-switch, .main-type-switch-bar,
+        .incentive-period-tag, .gate-pill, .incentive-badge,
+        .quick-sound-status, .trend-indicator-sub, .pro-switch-box.revealed {
+            box-shadow: var(--soft-inset-xs);
+        }
+        .inc-input:focus, .inline-hour-edit:focus, .inline-day-edit:focus {
+            box-shadow: var(--soft-inset-xs), 0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+
+        /* 小型浮起控制項 */
+        .btn-lang, .designer-tag, .btn-dark-toggle, .name-pill, .toggle-icon,
+        .btn-add, .btn-import, .quick-sound-btn, .crop-btn.secondary,
+        .btn-reset-inc, .btn-small-del, .quick-del-btn, .inc-settings-toggle,
+        .filter-box .incentive-toggle-bar label,
+        .main-type-switch-bar .mt-side.active, .calendar-view-btn.is-active,
+        .calendar-edit-toggle, #btnClearMemory {
+            box-shadow: var(--soft-shadow-xs);
+        }
+        .btn-lang:active, .designer-tag:active, .btn-dark-toggle:active,
+        .btn-add:active, .btn-import:active, .quick-sound-btn:active,
+        .crop-btn.secondary:active, .btn-reset-inc:active,
+        #btnClearMemory:active, .calendar-add-btn:active {
+            box-shadow: var(--soft-pressed-xs);
+        }
+
+        /* 全寬主要按鈕：中型陰影，不再用大卡片尺度 */
+        .btn-submit, .quick-add-btn, .btn-export, .crop-btn.primary {
+            box-shadow:
+                6px 8px 18px rgba(94, 72, 132, 0.24),
+                -4px -4px 10px rgba(255, 255, 255, 0.78),
+                inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        }
+        .btn-submit:active, .quick-add-btn:active,
+        .btn-export:active, .crop-btn.primary:active {
+            box-shadow:
+                inset 4px 4px 10px rgba(43, 30, 68, 0.26),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.14);
+        }
+
+        /* 滑桿：軌道與圓鈕都改為貼身陰影，並降低漸層明暗差 */
+        .switch-slider, .pro-slider {
+            box-shadow: var(--soft-inset-xs);
+        }
+        .switch-slider::before, .pro-slider::before {
+            box-shadow:
+                1px 2px 4px rgba(94, 72, 132, 0.20),
+                -1px -1px 3px rgba(255, 255, 255, 0.9);
+        }
+        .switch-control input:checked + .switch-slider {
+            background: linear-gradient(145deg, #7d67a8, #6a5495);
+        }
+        .switch-control.switch-danger input:checked + .switch-slider,
+        .switch-control.switch-main-type input:checked + .switch-slider {
+            background: linear-gradient(145deg, #f58a66, #e96f47);
+        }
+        .switch-control.switch-night input:checked + .switch-slider {
+            background: linear-gradient(145deg, #a76fc6, #9558b4);
+        }
+        .switch-control input:focus-visible + .switch-slider {
+            box-shadow: var(--soft-inset-xs), 0 0 0 3px rgba(240, 100, 60, 0.20);
+        }
+
+        /* 月曆小元件 */
+        .calendar-card .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover {
+            box-shadow: var(--soft-shadow-xs);
+            transform: none;
+        }
+        .calendar-card .calendar-cell.cal-selected {
+            box-shadow: var(--soft-shadow-sm);
+            transform: translateY(-1px);
+        }
+        .calendar-card .dt-badge {
+            box-shadow: 1px 2px 4px rgba(37, 41, 54, 0.14);
+        }
+        .menu-btn:hover, .crop-stage {
+            box-shadow: var(--soft-inset-sm);
+        }
+        .bar:hover, .bar.active {
+            box-shadow: 3px 4px 9px rgba(240, 100, 60, 0.20);
+        }
+
+        /* 深色模式同步分級 */
+        body.pro-mode.dark-mode .container {
+            box-shadow: 16px 20px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        body.pro-mode.dark-mode .filter-box,
+        body.pro-mode.dark-mode .incentive-card,
+        body.pro-mode.dark-mode .card,
+        body.pro-mode.dark-mode .section-card,
+        body.pro-mode.dark-mode .cloud-section,
+        body.pro-mode.dark-mode .calendar-card,
+        body.pro-mode.dark-mode .avatar-menu,
+        body.pro-mode.dark-mode .crop-modal,
+        body.pro-mode.dark-mode .undo-toast,
+        body.pro-mode.dark-mode .pro-toast {
+            box-shadow: 11px 14px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .summary-dashboard,
+        body.pro-mode.dark-mode .chart-container,
+        body.pro-mode.dark-mode .table-scroll,
+        body.pro-mode.dark-mode .calendar-card .calendar-container,
+        body.pro-mode.dark-mode .calendar-day-summary {
+            box-shadow: inset 5px 5px 12px rgba(0, 0, 0, 0.26), inset -3px -3px 8px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .period-range-box,
+        body.pro-mode.dark-mode .toggle-switch-group,
+        body.pro-mode.dark-mode .quick-setting-box,
+        body.pro-mode.dark-mode .inc-settings-body,
+        body.pro-mode.dark-mode .incentive-box,
+        body.pro-mode.dark-mode .trend-indicator-card,
+        body.pro-mode.dark-mode .salary-rate-summary,
+        body.pro-mode.dark-mode .quick-add-preview,
+        body.pro-mode.dark-mode .disclaimer-box,
+        body.pro-mode.dark-mode .form-group input[type="number"],
+        body.pro-mode.dark-mode .form-group input[type="date"],
+        body.pro-mode.dark-mode .form-group input[type="text"],
+        body.pro-mode.dark-mode .form-group select,
+        body.pro-mode.dark-mode .dynamic-row input[type="text"],
+        body.pro-mode.dark-mode .dynamic-row input[type="number"],
+        body.pro-mode.dark-mode .filter-box select,
+        body.pro-mode.dark-mode .quick-name-row input {
+            box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.27), inset -2px -2px 6px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .inc-input,
+        body.pro-mode.dark-mode .inline-hour-edit,
+        body.pro-mode.dark-mode .inline-day-edit,
+        body.pro-mode.dark-mode .calendar-view-switch,
+        body.pro-mode.dark-mode .main-type-switch-bar,
+        body.pro-mode.dark-mode .switch-slider,
+        body.pro-mode.dark-mode .pro-slider {
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.28), inset -1px -1px 4px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .switch-slider::before,
+        body.pro-mode.dark-mode .pro-slider::before {
+            box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        body.pro-mode.dark-mode .btn-lang,
+        body.pro-mode.dark-mode .designer-tag,
+        body.pro-mode.dark-mode .btn-dark-toggle,
+        body.pro-mode.dark-mode .name-pill,
+        body.pro-mode.dark-mode .toggle-icon,
+        body.pro-mode.dark-mode .btn-add,
+        body.pro-mode.dark-mode .btn-import,
+        body.pro-mode.dark-mode .quick-sound-btn,
+        body.pro-mode.dark-mode .crop-btn.secondary,
+        body.pro-mode.dark-mode .btn-reset-inc,
+        body.pro-mode.dark-mode .inc-settings-toggle,
+        body.pro-mode.dark-mode .filter-box .incentive-toggle-bar label,
+        body.pro-mode.dark-mode .main-type-switch-bar .mt-side.active,
+        body.pro-mode.dark-mode .calendar-view-btn.is-active,
+        body.pro-mode.dark-mode #btnClearMemory {
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .dashboard-item,
+        body.pro-mode.dark-mode .avatar-circle,
+        body.pro-mode.dark-mode .calendar-add-btn {
+            box-shadow: 7px 9px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        body.pro-mode.dark-mode .dashboard-item.final {
+            box-shadow: 8px 10px 22px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+        }
+        body.pro-mode.dark-mode .calendar-card .calendar-cell.cal-selected {
+            box-shadow: 4px 5px 11px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        @media (max-width: 768px) {
+            .container { box-shadow: var(--soft-shadow-lg); }
+            .filter-box, .incentive-card, .card, .section-card,
+            .cloud-section, .calendar-card {
+                box-shadow: var(--soft-shadow-md);
+            }
+            .summary-dashboard, .calendar-card .calendar-container,
+            .calendar-day-summary, .table-scroll, .chart-container {
+                box-shadow: var(--soft-inset-sm);
+            }
+            .dashboard-item, .dashboard-item.final {
+                box-shadow: var(--soft-shadow-sm);
+            }
+        }
