@@ -360,3 +360,22 @@ test('dark theme surfaces are layered and text contrast stays readable', () => {
   }
   assert.ok(contrast(token('--text-strong'), token('--surface-inset')) >= 7);
 });
+
+test('soft calendar provides week/month views, focus date, summary, and add shortcut', () => {
+  for (const id of [
+    'btnCalendarWeek', 'btnCalendarMonth', 'calendarFocusDay',
+    'calendarFocusWeekday', 'calendarFocusMonth', 'calendarDaySummary',
+    'btnCalendarAdd', 'dailyRecordCard'
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(js, /salaryAppCalendarView/);
+  assert.match(js, /'calendar-week':/);
+  assert.match(js, /'calendar-month':/);
+  assert.match(js, /'calendar-add':/);
+  assert.match(js, /calendar-dots/);
+  assert.match(css, /\.calendar-card \{/);
+  assert.match(css, /\.calendar-view-switch \{/);
+  assert.match(css, /body\.pro-mode\.dark-mode \.calendar-card \{/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.calendar-view-enter/);
+});

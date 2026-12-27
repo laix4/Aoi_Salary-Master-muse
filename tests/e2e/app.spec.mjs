@@ -279,3 +279,34 @@ test('dark theme uses distinct layered surfaces', async ({ page }) => {
   expect(surfaces.colorScheme).toBe('dark');
   await expect(page.locator('#btnDarkMode')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('soft calendar switches between week and month and summarizes the selected day', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+  await chooseDecember(page);
+  await setRecordDate(page, '2026-12-23');
+  await page.locator('#recordHours').fill('2.5');
+  await page.locator('#btnAddRecord').click();
+
+  await expect(page.locator('#calendarFocusDay')).toHaveText('23');
+  await expect(page.locator('#calendarFocusWeekday')).toHaveText('星期三');
+  await expect(page.locator('#calendarDaySummary')).toContainText('加班 工作日 2.5h');
+
+  await page.locator('#btnCalendarWeek').click();
+  await expect(page.locator('#btnCalendarWeek')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#calendarView .calendar-cell[data-date]')).toHaveCount(7);
+  await expect(page.locator('#calendarView')).toHaveAttribute('data-view-mode', 'week');
+
+  await page.locator('#calendarView .calendar-cell[data-date="2026-12-25"]').click();
+  await expect(page.locator('#calendarFocusDay')).toHaveText('25');
+  await expect(page.locator('#calendarDaySummary')).toContainText('尚無紀錄');
+  await expect(page.locator('#recordSubType')).toHaveValue('工作日');
+
+  await page.locator('#btnCalendarMonth').click();
+  await expect(page.locator('#btnCalendarMonth')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#calendarView')).toHaveAttribute('data-view-mode', 'month');
+  expect(await page.locator('#calendarView .calendar-cell[data-date]').count()).toBeGreaterThan(7);
+
+  await page.locator('#btnCalendarAdd').click();
+  await expect(page.locator('#recordHours')).toBeFocused();
+});

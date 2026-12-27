@@ -1,5 +1,21 @@
 /* js/app-ui.js — 畫面事件、儲存、薪資統計、月曆、紀錄與激勵獎金設定介面。
    Classic script module: load order in index.html matters; payroll rules are unchanged. */
+    let calendarViewMode = localStorage.getItem('salaryAppCalendarView') === 'week' ? 'week' : 'month';
+    let lastRenderedCalendarMode = '';
+
+    function setCalendarViewMode(mode) {
+        calendarViewMode = mode === 'week' ? 'week' : 'month';
+        safeLocalStorageSet('salaryAppCalendarView', calendarViewMode);
+        updateUI();
+    }
+
+    function focusDailyRecordForm() {
+        const card = document.getElementById('dailyRecordCard');
+        const hours = document.getElementById('recordHours');
+        card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => hours?.focus({ preventScroll: true }), 350);
+    }
+
     function toggleSection(contentId, iconId) {
         const content = document.getElementById(contentId);
         const icon = document.getElementById(iconId);
@@ -82,6 +98,9 @@
             'add-allowance': () => { addAllowanceItemUI('', 0); onConfigInputChange(); },
             'add-deduction': () => { addDeductionItemUI('', 0, false); onConfigInputChange(); },
             'add-record': () => addRecord(),
+            'calendar-week': () => setCalendarViewMode('week'),
+            'calendar-month': () => setCalendarViewMode('month'),
+            'calendar-add': () => focusDailyRecordForm(),
             'quick-sound-test': () => QuickSoundModule.play(),
             'quick-sound-upload': () => document.getElementById('quickSoundInput')?.click(),
             'quick-sound-reset': () => QuickSoundModule.reset(),
@@ -824,7 +843,7 @@
         document.getElementById('nightHourlyRateDisplay').textContent = formatNumber(nightHourlyRate);
 
         // 同步日期類型與夜班颱風拆分欄位，但保留已輸入時數。
-        onDateChange({ preserveHours: true, updatePreview: false });
+        onDateChange({ preserveHours: true, updatePreview: false, skipCalendarRefresh: true });
         updateUI();
     }
 
@@ -873,6 +892,7 @@
         }
         if (options.updatePreview !== false) updateQuickAddPreview();
         highlightSelectedCalendarCell(dateStr);
+        if (!options.skipCalendarRefresh) updateUI();
     }
 
     function updateDefaultHours() {
@@ -1354,32 +1374,98 @@
 
     function renderCalendar(selectedMonthStr, filteredRecords, startD, endD) {
         const recordMap = {};
-        filteredRecords.forEach(r => {
+        records.forEach(r => {
             if (!recordMap[r.date]) recordMap[r.date] = [];
             recordMap[r.date].push(r);
         });
 
         const isEditMode = document.getElementById('calEditMode') ? document.getElementById('calEditMode').checked : false;
         const selectedDate = document.getElementById('recordDate')?.value;
+        const selected = parseLocalDate(selectedDate) || new Date(startD);
+        const today = todayLocalStr();
+        const isWeekView = calendarViewMode === 'week';
+
+        const weekdayNames = currentLang === 'vi'
+            ? ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy']
+            : ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+        const focusDay = document.getElementById('calendarFocusDay');
+        const focusWeekday = document.getElementById('calendarFocusWeekday');
+        const focusMonth = document.getElementById('calendarFocusMonth');
+        if (focusDay) focusDay.textContent = String(selected.getDate());
+        if (focusWeekday) focusWeekday.textContent = weekdayNames[selected.getDay()];
+        if (focusMonth) {
+            focusMonth.textContent = currentLang === 'vi'
+                ? `Tháng ${selected.getMonth() + 1} ${selected.getFullYear()}`
+                : `${selected.getFullYear()} 年 ${selected.getMonth() + 1} 月`;
+        }
+
+        const weekButton = document.getElementById('btnCalendarWeek');
+        const monthButton = document.getElementById('btnCalendarMonth');
+        weekButton?.classList.toggle('is-active', isWeekView);
+        monthButton?.classList.toggle('is-active', !isWeekView);
+        weekButton?.setAttribute('aria-pressed', String(isWeekView));
+        monthButton?.setAttribute('aria-pressed', String(!isWeekView));
+        const addButton = document.getElementById('btnCalendarAdd');
+        addButton?.setAttribute('aria-label', t('cal_add_record'));
+        addButton?.setAttribute('title', t('cal_add_record'));
+
+        const dayTypeLabels = {
+            workday: t('sub_wd'),
+            restday: t('sub_rst'),
+            regularHoliday: t('sub_reg'),
+            nationalHoliday: t('sub_hol'),
+            typhoon: t('sub_typhoon')
+        };
+        const selectedDateStr = formatLocalDate(selected);
+        const selectedRecords = recordMap[selectedDateStr] || [];
+        const recordSummary = selectedRecords.length
+            ? selectedRecords.map(r => {
+                const subtype = t(subtypeKeys[r.subType]) || r.subType || '';
+                const main = r.mainType === '加班' ? t('type_ot') : t('type_leave');
+                return `${main} ${subtype} ${toFiniteNumber(r.hours)}h`;
+            }).join(' · ')
+            : t('cal_no_records');
+        const summary = document.getElementById('calendarDaySummary');
+        if (summary) {
+            summary.textContent = '';
+            const marker = document.createElement('span');
+            marker.className = 'calendar-summary-marker';
+            const copy = document.createElement('span');
+            copy.className = 'calendar-summary-copy';
+            const primary = document.createElement('strong');
+            primary.textContent = recordSummary;
+            const secondary = document.createElement('span');
+            secondary.textContent = dayTypeLabels[resolveDayType(selectedDateStr, selectedMonthStr)] || '';
+            copy.append(primary, secondary);
+            summary.append(marker, copy);
+        }
 
         let html = `<div class="calendar-header">
-            <div>${t('sun')}</div><div>${t('mon')}</div><div>${t('tue')}</div><div>${t('wed')}</div>
-            <div>${t('thu')}</div><div>${t('fri')}</div><div>${t('sat')}</div>
-        </div><div class="calendar-grid">`;
+            <div class="is-weekend">${t('sun')}</div><div>${t('mon')}</div><div>${t('tue')}</div><div>${t('wed')}</div>
+            <div>${t('thu')}</div><div>${t('fri')}</div><div class="is-weekend">${t('sat')}</div>
+        </div><div class="calendar-grid ${isWeekView ? 'is-week-view' : 'is-month-view'}">`;
 
-        const visualStartDate = new Date(startD);
-        const visualEndDate = new Date(endD.getFullYear(), endD.getMonth() + 1, 0); 
-
-        const startDayOfWeek = visualStartDate.getDay();
-        for (let i = 0; i < startDayOfWeek; i++) {
-            html += `<div class="calendar-cell cal-out-of-range"></div>`;
+        let visualStartDate;
+        let visualEndDate;
+        if (isWeekView) {
+            visualStartDate = new Date(selected);
+            visualStartDate.setDate(selected.getDate() - selected.getDay());
+            visualEndDate = new Date(visualStartDate);
+            visualEndDate.setDate(visualStartDate.getDate() + 6);
+        } else {
+            visualStartDate = new Date(startD);
+            visualEndDate = new Date(endD.getFullYear(), endD.getMonth() + 1, 0);
+            const startDayOfWeek = visualStartDate.getDay();
+            for (let i = 0; i < startDayOfWeek; i++) {
+                html += `<div class="calendar-cell cal-out-of-range" aria-hidden="true"></div>`;
+            }
         }
 
         let currentDate = new Date(visualStartDate);
         while (currentDate <= visualEndDate) {
-            const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth()+1).padStart(2,'0')}-${String(currentDate.getDate()).padStart(2,'0')}`;
+            const dateStr = formatLocalDate(currentDate);
             let displayDate = currentDate.getDate();
-            if (currentDate.getDate() === 1 || currentDate.getTime() === visualStartDate.getTime()) {
+            if (!isWeekView && (currentDate.getDate() === 1 || currentDate.getTime() === visualStartDate.getTime())) {
                 displayDate = `${currentDate.getMonth()+1}/${currentDate.getDate()}`;
             }
 
@@ -1391,10 +1477,14 @@
             else if (dt === 'typhoon') badgeHtml = `<span class="dt-badge dt-typhoon">${t('badge_typhoon')}</span>`;
 
             let recordHtml = '';
-            let isNextCycle = currentDate > endD;
-
-            if (!isNextCycle && recordMap[dateStr]) {
-                recordMap[dateStr].forEach(r => {
+            let dotsHtml = '';
+            const isNextCycle = currentDate > endD;
+            const dayRecords = recordMap[dateStr] || [];
+            if ((isWeekView || !isNextCycle) && dayRecords.length) {
+                dotsHtml = `<div class="calendar-dots" aria-hidden="true">${dayRecords.slice(0, 3).map(r =>
+                    `<span class="${r.mainType === '加班' ? 'is-overtime' : 'is-leave'}"></span>`
+                ).join('')}</div>`;
+                dayRecords.forEach(r => {
                     if (r.mainType === "加班") {
                         recordHtml += `<div class="calendar-record cal-ot">+${escapeHtml(toFiniteNumber(r.hours))}</div>`;
                     } else {
@@ -1409,31 +1499,46 @@
 
             let cellClass = 'calendar-cell';
             if (isEditMode) cellClass += ' edit-mode-on';
-            if (isNextCycle) cellClass += ' next-cycle-cell';
-            if (dateStr === selectedDate) cellClass += ' cal-selected';
+            if (!isWeekView && isNextCycle) cellClass += ' next-cycle-cell';
+            if (dateStr === selectedDateStr) cellClass += ' cal-selected';
+            if (dateStr === today) cellClass += ' cal-today';
+            if (currentDate.getDay() === 0 || currentDate.getDay() === 6) cellClass += ' is-weekend';
+            if (currentDate.getMonth() !== selected.getMonth()) cellClass += ' is-other-month';
 
-            html += `<div class="${cellClass}" data-date="${dateStr}" role="button" tabindex="0" aria-label="${dateStr}">
+            html += `<div class="${cellClass}" data-date="${dateStr}" role="button" tabindex="0" aria-label="${dateStr} ${escapeHtml(dayTypeLabels[dt] || '')}" aria-pressed="${dateStr === selectedDateStr}">
                 <div class="day-header-wrapper">
                     <div class="calendar-date">${displayDate}</div>
                     ${badgeHtml}
                 </div>
+                ${dotsHtml}
                 ${recordHtml}
             </div>`;
 
             currentDate.setDate(currentDate.getDate() + 1);
         }
 
-        const endDayOfWeek = visualEndDate.getDay();
-        if (endDayOfWeek !== 6) {
-            for (let i = endDayOfWeek + 1; i <= 6; i++) {
-                html += `<div class="calendar-cell cal-out-of-range"></div>`;
+        if (!isWeekView) {
+            const endDayOfWeek = visualEndDate.getDay();
+            if (endDayOfWeek !== 6) {
+                for (let i = endDayOfWeek + 1; i <= 6; i++) {
+                    html += `<div class="calendar-cell cal-out-of-range" aria-hidden="true"></div>`;
+                }
             }
         }
 
         html += `</div>`;
-        
+
         const calView = document.getElementById('calendarView');
-        if (calView) calView.innerHTML = html;
+        if (calView) {
+            calView.innerHTML = html;
+            calView.dataset.viewMode = calendarViewMode;
+            if (lastRenderedCalendarMode && lastRenderedCalendarMode !== calendarViewMode) {
+                calView.classList.remove('calendar-view-enter');
+                void calView.offsetWidth;
+                calView.classList.add('calendar-view-enter');
+            }
+            lastRenderedCalendarMode = calendarViewMode;
+        }
     }
 
     function updateUI() {
