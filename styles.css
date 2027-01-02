@@ -4150,8 +4150,28 @@
             .cumul-goal-top { align-items: flex-start; flex-direction: column; }
             .cumul-goal-input-box { width: 100%; }
             .cumul-goal-input-box input { flex: 1; width: auto; }
-            .cumul-date-row { gap: 6px; padding: 10px; }
-            .cumul-date-field input[type="month"] { width: 80%; align-self: center; padding-inline: 4px; font-size: 12px; }
+            .cumul-date-row {
+                grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+                gap: 4px;
+                padding: 10px;
+                overflow: hidden;
+            }
+            .cumul-date-field { align-items: center; }
+            .cumul-date-field > span { align-self: flex-start; }
+            .cumul-date-field input[type="month"] {
+                flex: 0 0 auto;
+                width: min(80%, 132px);
+                inline-size: min(80%, 132px);
+                min-width: 0;
+                min-inline-size: 0;
+                max-width: 80%;
+                align-self: center;
+                padding-inline: 4px;
+                font-size: 12px;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            .cumul-date-sep { text-align: center; }
             .cumul-metric { padding: 12px; border-radius: 18px; }
             .cumul-metric-val { font-size: 16px; }
         }
