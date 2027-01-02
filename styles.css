@@ -3876,18 +3876,22 @@
             box-shadow: var(--soft-inset-sm);
         }
         .cumul-date-row {
-            display: flex;
-            align-items: flex-end;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: end;
             gap: 9px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
             padding: 12px;
             margin-bottom: 12px;
         }
         .cumul-date-field {
-            flex: 1;
             display: flex;
             flex-direction: column;
             gap: 5px;
             min-width: 0;
+            max-width: 100%;
             color: var(--soft-text-secondary);
             font-size: 11px;
             font-weight: 700;
@@ -3904,9 +3908,13 @@
             font-weight: 700;
         }
         .cumul-date-field input[type="month"] {
+            display: block;
             width: 100%;
+            min-width: 0;
+            min-inline-size: 0;
+            max-width: 100%;
             min-height: 42px;
-            padding: 8px 10px;
+            padding: 8px 6px;
             font-size: 13px;
         }
         .cumul-date-sep {
@@ -4142,6 +4150,8 @@
             .cumul-goal-top { align-items: flex-start; flex-direction: column; }
             .cumul-goal-input-box { width: 100%; }
             .cumul-goal-input-box input { flex: 1; width: auto; }
+            .cumul-date-row { gap: 6px; padding: 10px; }
+            .cumul-date-field input[type="month"] { padding-inline: 4px; font-size: 12px; }
             .cumul-metric { padding: 12px; border-radius: 18px; }
             .cumul-metric-val { font-size: 16px; }
         }
