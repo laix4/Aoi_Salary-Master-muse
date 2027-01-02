@@ -800,9 +800,14 @@
                 : null
         );
 
+        const selectedMonthNumber = Number(targetMonthStr.split('-')[1]);
+        const insuranceBracketReminder = [1, 5, 6, 7, 11, 12].includes(selectedMonthNumber)
+            ? `<div class="insurance-bracket-reminder">${escapeHtml(t('insurance_bracket_reference_month'))}</div>`
+            : '';
         document.getElementById('currentMonthKpiCard').innerHTML = `
             <div class="trend-indicator-card">
                 <div class="trend-indicator-title">${escapeHtml(t('est_total_income_current'))}</div>
+                ${insuranceBracketReminder}
                 <div class="trend-indicator-value ${currentTrendStatus}">$ ${statsCurrent.salary.toLocaleString('en-US')}</div>
                 ${trendHTML1}
             </div>

@@ -3147,6 +3147,15 @@
         .dashboard-item.final .title { color: #e8def8; }
         .dashboard-item.final .value { color: #fff; letter-spacing: -0.02em; }
         .trend-indicator-card { border-style: solid; }
+        .insurance-bracket-reminder {
+            margin: 4px 0 2px;
+            color: #f06a2a;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.35;
+            letter-spacing: 0.02em;
+        }
+        body.pro-mode.dark-mode .insurance-bracket-reminder { color: #ff9a5c; }
         .trend-indicator-value { color: var(--soft-text); letter-spacing: -0.035em; }
         .trend-indicator-sub {
             border: 1px solid rgba(255, 255, 255, 0.72);
