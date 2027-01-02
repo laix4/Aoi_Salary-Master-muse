@@ -3772,6 +3772,26 @@
         /* 月曆星期列的週末字色與下方週末日期一致，深色模式改用淺珊瑚色 */
         body.pro-mode.dark-mode .calendar-card .calendar-header .is-weekend { color: #ffb08c; }
 
+        /* 計薪區間本身是凹陷托盤，可調整日期改為浮起小膠囊 */
+        .period-range-box .inline-day-edit {
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-xs);
+        }
+        .period-range-box .inline-day-edit:focus {
+            background: linear-gradient(145deg, #ffffff, #f7f9fc);
+            box-shadow: var(--soft-shadow-xs), 0 0 0 3px rgba(240, 100, 60, 0.14);
+        }
+        body.pro-mode.dark-mode .period-range-box .inline-day-edit {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .period-range-box .inline-day-edit:focus {
+            background: linear-gradient(145deg, #443a66, #372f55);
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 3px rgba(255, 154, 92, 0.18);
+        }
+
         /* ================= v3.4.0 月薪累計總覽 =================
            沿用全介面柔和立體語言：卡片浮起、區間與清單凹陷、
            膠囊與指標在凹陷托盤內改為浮起，陰影依元件大小分級。 */
