@@ -4151,7 +4151,7 @@
             .cumul-goal-input-box { width: 100%; }
             .cumul-goal-input-box input { flex: 1; width: auto; }
             .cumul-date-row { gap: 6px; padding: 10px; }
-            .cumul-date-field input[type="month"] { padding-inline: 4px; font-size: 12px; }
+            .cumul-date-field input[type="month"] { width: 80%; align-self: center; padding-inline: 4px; font-size: 12px; }
             .cumul-metric { padding: 12px; border-radius: 18px; }
             .cumul-metric-val { font-size: 16px; }
         }
