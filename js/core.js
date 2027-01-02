@@ -279,13 +279,14 @@
 
     function normalizeBackupData(raw) {
         if (!isPlainObject(raw)) return null;
-        const knownKeys = ['settings', 'monthlyConfigs', 'records', 'incentiveConfig', 'media'];
+        const knownKeys = ['settings', 'monthlyConfigs', 'records', 'incentiveConfig', 'media', 'cumulConfig'];
         if (!knownKeys.some((key) => Object.prototype.hasOwnProperty.call(raw, key))) return null;
         if (raw.settings !== undefined && !isPlainObject(raw.settings)) return null;
         if (raw.monthlyConfigs !== undefined && !isPlainObject(raw.monthlyConfigs)) return null;
         if (raw.records !== undefined && !Array.isArray(raw.records)) return null;
         if (raw.incentiveConfig !== undefined && !isPlainObject(raw.incentiveConfig)) return null;
         if (raw.media !== undefined && raw.media !== null && !isPlainObject(raw.media)) return null;
+        if (raw.cumulConfig !== undefined && raw.cumulConfig !== null && !isPlainObject(raw.cumulConfig)) return null;
 
         const cleanMonthlyConfigs = {};
         Object.entries(raw.monthlyConfigs || {}).slice(0, 240).forEach(([month, config]) => {
@@ -297,7 +298,10 @@
             records: sanitizeRecords(raw.records || []),
             incentiveConfig: sanitizeIncentiveConfig(raw.incentiveConfig),
             // 媒體只供匯入流程還原到 IndexedDB，不寫入 localStorage。
-            media: sanitizeMediaBackup(raw.media)
+            media: sanitizeMediaBackup(raw.media),
+            cumulConfig: isPlainObject(raw.cumulConfig)
+                ? CumulativeSalaryModule.sanitizeConfig(raw.cumulConfig)
+                : null
         };
         // 相容舊版備份的頂層 allowances / deductions。
         if (Array.isArray(raw.allowances)) normalized.allowances = sanitizeItemList(raw.allowances);

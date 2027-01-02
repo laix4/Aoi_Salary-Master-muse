@@ -12,6 +12,7 @@
     <script src="./js/i18n.js" defer></script>
     <script src="./js/core.js" defer></script>
     <script src="./js/app-ui.js" defer></script>
+    <script src="./js/cumulative.js" defer></script>
     <script src="./js/incentive.js" defer></script>
     <script src="./js/avatar.js" defer></script>
     <script src="./js/quick-sound.js" defer></script>
@@ -469,6 +470,7 @@
         </div>
     </div>
 
+
     <!-- 獨立出來的：明細表 -->
     <div class="section-card table-card">
         <div class="collapsible-header" data-action="toggle-section" data-toggle-content="sec-table-content" data-toggle-icon="sec-table-icon">
@@ -498,6 +500,94 @@
             </div>
         </div>
     </div>
+
+<!-- 月薪累計總覽（PRO 專屬，預設收合） -->
+    <section class="cumul-card pro-only" id="cumulCard">
+        <div class="cumul-header" id="cumulHeader" role="button" tabindex="0" aria-expanded="false" aria-controls="cumulCollapse">
+            <div class="cumul-title-wrap">
+                <span class="cumul-title" data-i18n="cumul_title">📊 月薪累計總覽</span>
+                <span class="cumul-range-tag" id="cumulRangeTag">今年累計</span>
+            </div>
+            <div class="cumul-header-right">
+                <span class="cumul-preview-val" id="cumulPreviewVal">$0</span>
+                <span class="cumul-chevron" aria-hidden="true">▾</span>
+            </div>
+        </div>
+        <div class="cumul-collapse" id="cumulCollapse">
+            <div class="cumul-body">
+                <div class="cumul-presets" id="cumulPresets" aria-label="累計區間">
+                    <button type="button" class="cumul-pill active" data-preset="ytd" aria-pressed="true" data-i18n="cumul_preset_ytd">今年累計</button>
+                    <button type="button" class="cumul-pill" data-preset="3m" aria-pressed="false" data-i18n="cumul_preset_3m">近 3 個月</button>
+                    <button type="button" class="cumul-pill" data-preset="6m" aria-pressed="false" data-i18n="cumul_preset_6m">近 6 個月</button>
+                    <button type="button" class="cumul-pill" data-preset="all" aria-pressed="false" data-i18n="cumul_preset_all">全部紀錄</button>
+                    <button type="button" class="cumul-pill" data-preset="custom" aria-pressed="false" data-i18n="cumul_preset_custom">自訂區間</button>
+                </div>
+                <div class="cumul-date-row" id="cumulDateRow">
+                    <label class="cumul-date-field">
+                        <span data-i18n="cumul_start_month">起始月份</span>
+                        <input type="month" id="cumulStartMonth">
+                    </label>
+                    <span class="cumul-date-sep" aria-hidden="true">～</span>
+                    <label class="cumul-date-field">
+                        <span data-i18n="cumul_end_month">結束月份</span>
+                        <input type="month" id="cumulEndMonth">
+                    </label>
+                </div>
+                <div class="cumul-hero">
+                    <div class="cumul-hero-label">
+                        <span data-i18n="cumul_hero_label">區間累計預估實領</span>
+                        <span class="cumul-month-count" id="cumulMonthCount">共 0 個月</span>
+                    </div>
+                    <div class="cumul-hero-amount" id="cumulTotalNet">$0</div>
+                    <div class="cumul-goal-wrap">
+                        <div class="cumul-goal-top">
+                            <label for="cumulGoalInput" data-i18n="cumul_goal">🎯 階段目標</label>
+                            <div class="cumul-goal-input-box">
+                                <span aria-hidden="true">NT$</span>
+                                <input type="text" id="cumulGoalInput" inputmode="numeric" autocomplete="off" placeholder="選填金額" data-i18n="cumul_goal_ph">
+                                <span class="cumul-goal-pct" id="cumulGoalPct"></span>
+                            </div>
+                        </div>
+                        <div class="cumul-progress-track" id="cumulProgressTrack" hidden>
+                            <div class="cumul-progress-bar" id="cumulProgressBar"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cumul-grid">
+                    <div class="cumul-metric">
+                        <span class="cumul-metric-label" data-i18n="cumul_total_ot_pay">累計加班費</span>
+                        <strong class="cumul-metric-val accent-violet" id="cumulTotalOtPay">$0</strong>
+                        <span class="cumul-metric-sub" id="cumulOtRatio">佔實領 0%</span>
+                    </div>
+                    <div class="cumul-metric">
+                        <span class="cumul-metric-label" data-i18n="cumul_total_ot_hours">累計加班時數</span>
+                        <strong class="cumul-metric-val accent-coral" id="cumulTotalOtHours">0 H</strong>
+                        <span class="cumul-metric-sub" id="cumulAvgOtHours">月均 0 H</span>
+                    </div>
+                    <div class="cumul-metric">
+                        <span class="cumul-metric-label" data-i18n="cumul_avg_net">月均實領</span>
+                        <strong class="cumul-metric-val" id="cumulAvgNet">$0</strong>
+                        <span class="cumul-metric-sub" data-i18n="cumul_avg_net_note">僅計有紀錄月份</span>
+                    </div>
+                    <div class="cumul-metric">
+                        <span class="cumul-metric-label" data-i18n="cumul_total_deduct">累計扣除 / 請假</span>
+                        <strong class="cumul-metric-val" id="cumulTotalDeduct">$0</strong>
+                        <span class="cumul-metric-sub" id="cumulLeaveHours">請假 0 H</span>
+                    </div>
+                </div>
+                <div class="cumul-list-wrap">
+                    <div class="cumul-list-head">
+                        <span data-i18n="cumul_list_month">月份（點擊切換）</span>
+                        <span data-i18n="cumul_list_ot">加班</span>
+                        <span data-i18n="cumul_list_net">預估實領</span>
+                    </div>
+                    <div class="cumul-list-body" id="cumulMonthList">
+                        <div class="cumul-empty">此區間尚無薪資紀錄</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- 月度薪資趨勢圖表與已結算指標卡片（PRO 專屬，預設收摺） -->
     <div id="trendChartSection" class="pro-only section-card trend-card">

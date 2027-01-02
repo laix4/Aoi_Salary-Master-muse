@@ -9,7 +9,7 @@ const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const html = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(appDir, 'styles.css'), 'utf8');
 const scriptFiles = [
-  'js/i18n.js', 'js/core.js', 'js/app-ui.js', 'js/incentive.js',
+  'js/i18n.js', 'js/core.js', 'js/app-ui.js', 'js/cumulative.js', 'js/incentive.js',
   'js/avatar.js', 'js/quick-sound.js', 'js/main.js'
 ];
 const js = scriptFiles
@@ -110,7 +110,7 @@ function loadApp() {
   parseLocalDate, formatLocalDate, getSalaryMonth, escapeHtml,
   normalizeBackupData, getMonthlyStats, getCycleRange,
   IncentiveBonusEngine, resolveDayType, taiwanNationalHolidaySet,
-  sanitizeMediaBackup, HOLIDAY_DATA_THROUGH_YEAR,
+  sanitizeMediaBackup, HOLIDAY_DATA_THROUGH_YEAR, CumulativeSalaryModule,
   deleteRecord, undoDelete, getRecords: () => records,
   setState: (nextRecords, nextConfigs) => {
     records = nextRecords;
@@ -378,4 +378,97 @@ test('soft calendar provides week/month views, focus date, summary, and add shor
   assert.match(css, /\.calendar-view-switch \{/);
   assert.match(css, /body\.pro-mode\.dark-mode \.calendar-card \{/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.calendar-view-enter/);
+});
+
+test('whole interface uses the soft raised/inset UI language', () => {
+  for (const selector of [
+    '.container', '.filter-box', '.incentive-card', '.card', '.section-card',
+    '.summary-dashboard', '.dashboard-item.final', '.table-scroll',
+    '.main-type-switch-bar .mt-side.active', '.btn-submit', '.avatar-circle'
+  ]) {
+    assert.ok(css.includes(selector), `${selector} should be styled`);
+  }
+  assert.match(css, /--soft-shadow-raised:/);
+  assert.match(css, /--soft-shadow-inset:/);
+  assert.match(css, /body\.pro-mode\.dark-mode \.section-card/);
+  assert.match(html, /class="section-card table-card"/);
+  assert.match(html, /class="pro-only section-card trend-card"/);
+  assert.match(html, /class="salary-rate-summary"/);
+
+  const token = (name) => css.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const luminance = (hex) => {
+    const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (foreground, background) => {
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  for (const background of ['--soft-bg', '--soft-surface', '--soft-tray']) {
+    assert.ok(contrast(token('--soft-text'), token(background)) >= 7);
+    assert.ok(contrast(token('--soft-text-muted'), token(background)) >= 4.5);
+  }
+});
+
+test('soft shadows are scaled to component size', () => {
+  for (const token of [
+    '--soft-shadow-xs', '--soft-shadow-sm', '--soft-shadow-md',
+    '--soft-shadow-lg', '--soft-shadow-xl', '--soft-inset-xs',
+    '--soft-inset-sm', '--soft-inset-md', '--soft-inset-lg'
+  ]) {
+    assert.match(css, new RegExp(`${token}:`));
+  }
+  assert.match(css, /\.switch-slider, \.pro-slider \{\s+box-shadow: var\(--soft-inset-xs\);/);
+  assert.match(css, /\.container \{ box-shadow: var\(--soft-shadow-xl\); \}/);
+  assert.match(css, /\.dashboard-item, \.dashboard-item\.final, \.avatar-circle \{\s+box-shadow: var\(--soft-shadow-md\);/);
+});
+
+test('PRO badge, trend pill, and final amount use consistent raised surfaces', () => {
+  assert.match(css, /body\.pro-mode \.designer-tag::after \{[\s\S]*?background: linear-gradient\(135deg, #7a5cab/);
+  assert.match(css, /\.trend-indicator-sub \{\s+border: 1px solid rgba\(255, 255, 255, 0\.88\);\s+box-shadow: var\(--soft-shadow-xs\);/);
+  assert.match(css, /\.dashboard-item\.final \{\s+border: 1px solid transparent;\s+box-shadow: var\(--soft-shadow-md\);/);
+  assert.match(css, /\.quick-sound-status \{\s+border: 1px solid rgba\(255, 255, 255, 0\.88\);[\s\S]*?box-shadow: var\(--soft-shadow-xs\);/);
+  assert.match(css, /body\.pro-mode\.dark-mode \.zoom-row \{ color: var\(--text-secondary\); \}/);
+  assert.match(css, /body\.pro-mode\.dark-mode \.calendar-card \.calendar-header \.is-weekend \{ color: #ffb08c; \}/);
+});
+
+
+test('cumulative salary overview is integrated and backup-safe', () => {
+  for (const id of [
+    'cumulCard', 'cumulHeader', 'cumulRangeTag', 'cumulPreviewVal',
+    'cumulPresets', 'cumulStartMonth', 'cumulEndMonth', 'cumulTotalNet',
+    'cumulGoalInput', 'cumulProgressBar', 'cumulTotalOtPay',
+    'cumulTotalOtHours', 'cumulAvgNet', 'cumulTotalDeduct', 'cumulMonthList'
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.ok(html.indexOf('class="section-card table-card"') < html.indexOf('id="cumulCard"'));
+  assert.ok(html.indexOf('id="cumulCard"') < html.indexOf('id="trendChartSection"'));
+  assert.match(html, /<section class="cumul-card pro-only" id="cumulCard">/);
+  assert.match(html, /NT\$[\s\S]*?id="cumulGoalInput"[^>]*inputmode="numeric"/);
+  assert.doesNotMatch(css, /\.cumul-card::before/);
+  assert.match(js, /salary_cumul_config_v1/);
+  assert.match(js, /cumulConfig: CumulativeSalaryModule\.exportConfig\(\)/);
+  assert.match(js, /CumulativeSalaryModule\.refresh\(\)/);
+  assert.match(css, /\.cumul-card \{[\s\S]*?box-shadow: var\(--soft-shadow-lg\);/);
+  assert.match(css, /body\.pro-mode\.dark-mode \.cumul-card \{/);
+  assert.match(js, /fixedDeduction: stats\.fixedDeductions/);
+  assert.match(js, /leaveDeduction: stats\.totalLeaveDeduct/);
+  assert.match(js, /totalDeduct \+= row\.fixedDeduction \+ row\.leaveDeduction/);
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(api.CumulativeSalaryModule.sanitizeConfig({
+      preset: 'evil', startMonth: '2026-13', endMonth: '2026-12', goalAmount: -5
+    }))),
+    { preset: 'ytd', startMonth: '', endMonth: '2026-12', goalAmount: 0 }
+  );
+  const normalized = api.normalizeBackupData({
+    records: [],
+    cumulConfig: { preset: 'custom', startMonth: '2026-10', endMonth: '2026-12', goalAmount: 500000 }
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized.cumulConfig)), {
+    preset: 'custom', startMonth: '2026-10', endMonth: '2026-12', goalAmount: 500000
+  });
+  assert.equal(api.normalizeBackupData({ cumulConfig: [] }), null);
 });

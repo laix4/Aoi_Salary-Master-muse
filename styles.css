@@ -3739,3 +3739,419 @@
         @media (max-width: 768px) {
             .dashboard-item.final { box-shadow: var(--soft-shadow-sm); }
         }
+
+        /* ================= v3.3.3 全介面一致性巡檢 =================
+           沿用 v3.3.2 的三個原則巡檢其餘元件：凹陷托盤內的膠囊改浮起、
+           小標籤在深色模式不得留下淺色底或低對比文字。 */
+        /* 快速鍵音效狀態膠囊位於凹陷的 quick-setting-box 內，改為浮起；
+           深色模式原本只改了文字色、底色仍是淺色托盤，對比僅約 2.1:1 */
+        .quick-sound-status {
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+            box-shadow: var(--soft-shadow-xs);
+        }
+        body.pro-mode.dark-mode .quick-sound-status {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: var(--text-secondary) !important;
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        /* 頭像裁切彈窗的「縮小／放大」原本固定深灰字，深色彈窗上幾乎看不見 */
+        body.pro-mode.dark-mode .zoom-row { color: var(--text-secondary); }
+        /* 月曆星期列的週末字色與下方週末日期一致，深色模式改用淺珊瑚色 */
+        body.pro-mode.dark-mode .calendar-card .calendar-header .is-weekend { color: #ffb08c; }
+
+        /* ================= v3.4.0 月薪累計總覽 =================
+           沿用全介面柔和立體語言：卡片浮起、區間與清單凹陷、
+           膠囊與指標在凹陷托盤內改為浮起，陰影依元件大小分級。 */
+        .cumul-card {
+            position: relative;
+            margin: 0 0 25px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.74);
+            border-radius: 28px;
+            background: linear-gradient(145deg, #fbfcfe 0%, #f1f3f8 100%);
+            box-shadow: var(--soft-shadow-lg);
+        }
+        .cumul-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 58px;
+            padding: 14px 18px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cumul-header:focus-visible,
+        .cumul-pill:focus-visible,
+        .cumul-list-row:focus-visible {
+            outline: 3px solid rgba(240, 100, 60, 0.35);
+            outline-offset: 2px;
+        }
+        .cumul-title-wrap, .cumul-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .cumul-title {
+            color: var(--soft-text);
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .cumul-range-tag, .cumul-month-count {
+            padding: 3px 9px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #f3ecff);
+            color: #6d45b8;
+            box-shadow: var(--soft-shadow-xs);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .cumul-preview-val {
+            color: var(--soft-text);
+            font-size: 16px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .cumul-chevron {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-accent);
+            box-shadow: var(--soft-shadow-xs);
+            transition: transform 0.25s ease;
+        }
+        .cumul-card.is-open .cumul-chevron { transform: rotate(180deg); }
+        .cumul-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s ease;
+        }
+        .cumul-card.is-open .cumul-collapse { grid-template-rows: 1fr; }
+        .cumul-body {
+            min-height: 0;
+            overflow: hidden;
+            padding: 0 18px;
+        }
+        .cumul-card.is-open .cumul-body { padding-bottom: 18px; }
+        .cumul-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 12px;
+        }
+        .cumul-pill {
+            min-height: 36px;
+            padding: 7px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 999px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text-secondary);
+            box-shadow: var(--soft-shadow-xs);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .cumul-pill:active { transform: scale(0.97); box-shadow: var(--soft-inset-xs); }
+        .cumul-pill.active {
+            border-color: transparent;
+            background: linear-gradient(135deg, #8b6fc4, #6847ad 58%, #e96f47 130%);
+            color: #ffffff;
+            box-shadow: var(--soft-shadow-xs);
+        }
+        .cumul-date-row, .cumul-hero, .cumul-list-wrap {
+            border: 1px solid rgba(255, 255, 255, 0.68);
+            border-radius: 22px;
+            background: var(--soft-tray);
+            box-shadow: var(--soft-inset-sm);
+        }
+        .cumul-date-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 9px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .cumul-date-field {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+            color: var(--soft-text-secondary);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cumul-date-field input[type="month"],
+        .cumul-goal-input-box input {
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 14px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text);
+            box-shadow: var(--soft-shadow-xs);
+            font: inherit;
+            font-weight: 700;
+        }
+        .cumul-date-field input[type="month"] {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+        .cumul-date-sep {
+            padding-bottom: 10px;
+            color: var(--soft-text-muted);
+            font-weight: 800;
+        }
+        .cumul-hero {
+            padding: 16px;
+            margin-bottom: 12px;
+            background:
+                linear-gradient(135deg, rgba(181, 138, 252, 0.16), rgba(255, 127, 80, 0.10)),
+                var(--soft-tray);
+        }
+        .cumul-hero-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--soft-text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .cumul-month-count {
+            background: linear-gradient(145deg, #ffffff, #ffe9df);
+            color: #b94727;
+        }
+        .cumul-hero-amount {
+            margin: 5px 0 12px;
+            color: var(--soft-text);
+            font-size: clamp(28px, 7vw, 38px);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+        .cumul-goal-wrap {
+            padding-top: 12px;
+            border-top: 1px dashed rgba(109, 69, 184, 0.32);
+        }
+        .cumul-goal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--soft-text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .cumul-goal-input-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .cumul-goal-input-box input {
+            width: 132px;
+            min-height: 38px;
+            padding: 7px 9px;
+            text-align: right;
+            font-size: 13px;
+        }
+        .cumul-goal-pct {
+            min-width: 44px;
+            color: #6d45b8;
+            font-size: 13px;
+            font-weight: 900;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .cumul-progress-track {
+            height: 9px;
+            margin-top: 10px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.78);
+            box-shadow: var(--soft-inset-xs);
+        }
+        .cumul-progress-track[hidden] { display: none; }
+        .cumul-progress-bar {
+            width: 0%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #8b6fc4, #ff7f50);
+            transition: width 0.35s ease;
+        }
+        .cumul-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .cumul-metric {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 13px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 20px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            box-shadow: var(--soft-shadow-sm);
+        }
+        .cumul-metric-label, .cumul-metric-sub {
+            color: var(--soft-text-muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .cumul-metric-val {
+            color: var(--soft-text);
+            font-size: 18px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+        }
+        .cumul-metric-val.accent-violet { color: #6d45b8; }
+        .cumul-metric-val.accent-coral { color: #c74d24; }
+        .cumul-list-wrap { overflow: hidden; padding: 6px; }
+        .cumul-list-head, .cumul-list-row {
+            display: grid;
+            grid-template-columns: 1.15fr 0.75fr 1.1fr;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        .cumul-list-head {
+            color: var(--soft-text-secondary);
+            font-weight: 800;
+        }
+        .cumul-list-head span:nth-child(2), .cumul-list-row span:nth-child(2) { text-align: center; }
+        .cumul-list-head span:nth-child(3), .cumul-list-row span:nth-child(3) { text-align: right; }
+        .cumul-list-body {
+            max-height: 228px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .cumul-list-row {
+            margin-top: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 16px;
+            background: linear-gradient(145deg, #ffffff, #eef1f6);
+            color: var(--soft-text);
+            box-shadow: var(--soft-shadow-xs);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .cumul-list-row:first-child { margin-top: 0; }
+        .cumul-list-row:hover { transform: translateY(-1px); }
+        .cumul-list-row:active { transform: scale(0.99); box-shadow: var(--soft-inset-xs); }
+        .cumul-list-row .col-ym, .cumul-list-row .col-net { font-weight: 800; }
+        .cumul-list-row .col-ot { color: #c74d24; font-weight: 700; }
+        .cumul-empty {
+            padding: 20px 12px;
+            color: var(--soft-text-muted);
+            font-size: 12px;
+            text-align: center;
+        }
+        body.pro-mode.dark-mode .cumul-card {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #251e3c, var(--surface-1));
+            box-shadow: 11px 14px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .cumul-title,
+        body.pro-mode.dark-mode .cumul-preview-val,
+        body.pro-mode.dark-mode .cumul-hero-amount,
+        body.pro-mode.dark-mode .cumul-metric-val { color: var(--text-strong); }
+        body.pro-mode.dark-mode .cumul-range-tag {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: #d0a2ff;
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .cumul-month-count {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #4a3650, #3d2c46);
+            color: #ffb08c;
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .cumul-chevron,
+        body.pro-mode.dark-mode .cumul-pill,
+        body.pro-mode.dark-mode .cumul-metric,
+        body.pro-mode.dark-mode .cumul-list-row {
+            border-color: var(--border-subtle);
+            background: linear-gradient(145deg, #332b4d, var(--surface-2));
+            color: var(--text-secondary);
+            box-shadow: 4px 5px 11px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        body.pro-mode.dark-mode .cumul-pill.active {
+            border-color: transparent;
+            background: linear-gradient(135deg, #a987e8, #7c5cbf 58%, #f58a66 130%);
+            color: #ffffff;
+        }
+        body.pro-mode.dark-mode .cumul-date-row,
+        body.pro-mode.dark-mode .cumul-hero,
+        body.pro-mode.dark-mode .cumul-list-wrap {
+            border-color: var(--border-subtle);
+            background: var(--surface-inset);
+            box-shadow: inset 5px 5px 12px rgba(0, 0, 0, 0.30), inset -3px -3px 8px rgba(255, 255, 255, 0.03);
+        }
+        body.pro-mode.dark-mode .cumul-hero {
+            background:
+                linear-gradient(135deg, rgba(169, 135, 232, 0.16), rgba(245, 138, 102, 0.08)),
+                var(--surface-inset);
+        }
+        body.pro-mode.dark-mode .cumul-date-field,
+        body.pro-mode.dark-mode .cumul-hero-label,
+        body.pro-mode.dark-mode .cumul-goal-top,
+        body.pro-mode.dark-mode .cumul-list-head { color: var(--text-secondary); }
+        body.pro-mode.dark-mode .cumul-date-field input[type="month"],
+        body.pro-mode.dark-mode .cumul-goal-input-box input {
+            border-color: var(--border-strong);
+            background: linear-gradient(145deg, #3a3157, var(--surface-3));
+            color: var(--text-strong);
+            color-scheme: dark;
+            box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        body.pro-mode.dark-mode .cumul-date-sep,
+        body.pro-mode.dark-mode .cumul-metric-label,
+        body.pro-mode.dark-mode .cumul-metric-sub,
+        body.pro-mode.dark-mode .cumul-empty { color: var(--text-muted); }
+        body.pro-mode.dark-mode .cumul-goal-pct,
+        body.pro-mode.dark-mode .cumul-metric-val.accent-violet { color: #d0a2ff; }
+        body.pro-mode.dark-mode .cumul-metric-val.accent-coral,
+        body.pro-mode.dark-mode .cumul-list-row .col-ot { color: #ffb08c; }
+        body.pro-mode.dark-mode .cumul-progress-track {
+            background: rgba(0, 0, 0, 0.28);
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.34);
+        }
+        @media (max-width: 768px) {
+            .cumul-card { border-radius: 24px; box-shadow: var(--soft-shadow-md); }
+            .cumul-header { padding: 13px 14px; }
+            .cumul-body { padding: 0 14px; }
+            .cumul-card.is-open .cumul-body { padding-bottom: 14px; }
+            .cumul-title { font-size: 15px; }
+            .cumul-range-tag { display: none; }
+            .cumul-goal-top { align-items: flex-start; flex-direction: column; }
+            .cumul-goal-input-box { width: 100%; }
+            .cumul-goal-input-box input { flex: 1; width: auto; }
+            .cumul-metric { padding: 12px; border-radius: 18px; }
+            .cumul-metric-val { font-size: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cumul-collapse, .cumul-chevron, .cumul-pill,
+            .cumul-progress-bar, .cumul-list-row { transition: none; }
+        }

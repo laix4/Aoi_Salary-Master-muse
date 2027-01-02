@@ -310,3 +310,106 @@ test('soft calendar switches between week and month and summarizes the selected 
   await page.locator('#btnCalendarAdd').click();
   await expect(page.locator('#recordHours')).toBeFocused();
 });
+
+test('whole interface uses soft raised cards and inset controls', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+
+  const styles = await page.evaluate(() => {
+    const style = (selector) => getComputedStyle(document.querySelector(selector));
+    return {
+      containerRadius: style('.container').borderRadius,
+      cardRadius: style('.card').borderRadius,
+      cardShadow: style('.card').boxShadow,
+      inputRadius: style('#recordHours').borderRadius,
+      inputShadow: style('#recordHours').boxShadow,
+      dashboardRadius: style('.summary-dashboard').borderRadius,
+      submitRadius: style('#btnAddRecord').borderRadius,
+      tableRadius: style('.table-scroll').borderRadius
+    };
+  });
+
+  expect(styles.containerRadius).toBe('36px');
+  expect(styles.cardRadius).toBe('28px');
+  expect(styles.cardShadow).not.toBe('none');
+  expect(styles.inputRadius).toBe('16px');
+  expect(styles.inputShadow).toContain('inset');
+  expect(styles.dashboardRadius).toBe('28px');
+  expect(styles.submitRadius).toBe('999px');
+  expect(styles.tableRadius).toBe('22px');
+});
+
+test('switch shadow stays tighter than input and card shadows', async ({ page }) => {
+  await seed(page);
+  await page.goto('/');
+
+  const shadows = await page.evaluate(() => {
+    const shadow = (selector) => getComputedStyle(document.querySelector(selector)).boxShadow;
+    const maxBlur = (value) => Math.max(...[...value.matchAll(/(-?\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1])));
+    return {
+      switchBlur: maxBlur(shadow('.switch-slider')),
+      inputBlur: maxBlur(shadow('#recordHours')),
+      cardBlur: maxBlur(shadow('.card')),
+      containerBlur: maxBlur(shadow('.container'))
+    };
+  });
+
+  expect(shadows.switchBlur).toBeLessThan(shadows.inputBlur);
+  expect(shadows.inputBlur).toBeLessThan(shadows.cardBlur);
+  expect(shadows.cardBlur).toBeLessThanOrEqual(shadows.containerBlur);
+});
+
+test('PRO badge is visible, trend pill is raised, and final amount has no extra frame', async ({ page }) => {
+  await seed(page, { pro: true });
+  await page.goto('/');
+
+  const styles = await page.evaluate(() => {
+    const badge = getComputedStyle(document.querySelector('.designer-tag'), '::after');
+    const trend = getComputedStyle(document.querySelector('.trend-indicator-sub'));
+    const item = getComputedStyle(document.querySelector('.dashboard-item:not(.final)'));
+    const final = getComputedStyle(document.querySelector('.dashboard-item.final'));
+    return {
+      badgeBackground: badge.backgroundImage,
+      badgeColor: badge.color,
+      trendShadow: trend.boxShadow,
+      finalBorderColor: final.borderTopColor,
+      itemShadow: item.boxShadow,
+      finalShadow: final.boxShadow
+    };
+  });
+
+  expect(styles.badgeBackground).toContain('linear-gradient');
+  expect(styles.badgeColor).toBe('rgb(255, 255, 255)');
+  expect(styles.trendShadow).not.toContain('inset 2px 2px 5px');
+  expect(styles.finalBorderColor).toBe('rgba(0, 0, 0, 0)');
+  expect(styles.finalShadow).toBe(styles.itemShadow);
+});
+
+
+test('cumulative salary overview expands, filters, tracks goal, and switches month', async ({ page }) => {
+  await seed(page, { pro: true });
+  await page.goto('/');
+  await page.locator('#filterMonth').selectOption('2026-12');
+
+  await expect(page.locator('#cumulHeader')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#cumulPreviewVal')).not.toHaveText('$0');
+  await page.locator('#cumulHeader').click();
+  await expect(page.locator('#cumulHeader')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#cumulMonthCount')).toContainText('個月');
+  await expect(page.locator('#cumulMonthList .cumul-list-row').first()).toBeVisible();
+
+  await page.locator('[data-preset="3m"]').click();
+  await expect(page.locator('[data-preset="3m"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#cumulRangeTag')).toHaveText('近 3 個月');
+
+  await page.locator('#cumulGoalInput').fill('100000');
+  await expect(page.locator('#cumulGoalInput')).toHaveValue('100,000');
+  await expect(page.locator('#cumulLeaveHours')).toContainText('固定 $');
+  await expect(page.locator('#cumulLeaveHours')).toContainText('請假 $');
+  await expect(page.locator('#cumulGoalPct')).not.toHaveText('');
+  await expect(page.locator('#cumulProgressTrack')).toBeVisible();
+
+  const rowMonth = await page.locator('#cumulMonthList .cumul-list-row').first().getAttribute('data-ym');
+  await page.locator('#cumulMonthList .cumul-list-row').first().click();
+  await expect(page.locator('#filterMonth')).toHaveValue(rowMonth);
+});

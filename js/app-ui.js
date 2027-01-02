@@ -184,6 +184,40 @@
         applyTranslations({ refreshData: false });
         toggleRecordType();
         onMonthChange();
+        CumulativeSalaryModule.init({
+            getCurrentMonth: () => document.getElementById('filterMonth').value,
+            getAvailableMonths: () => [
+                ...Object.keys(monthlyConfigs),
+                ...records.map((record) => record.salaryMonth)
+            ],
+            calculateMonth: (ym) => {
+                const hasData = monthlyConfigs[ym] !== undefined ||
+                    records.some((record) => record.salaryMonth === ym);
+                if (!hasData) return { hasData: false };
+                const stats = getMonthlyStats(ym);
+                return {
+                    hasData: true,
+                    netPay: stats.salary,
+                    overtimePay: stats.totalOTPay,
+                    overtimeHours: stats.otHours,
+                    fixedDeduction: stats.fixedDeductions,
+                    leaveDeduction: stats.totalLeaveDeduct,
+                    totalDeduction: stats.fixedDeductions + stats.totalLeaveDeduct,
+                    leaveHours: stats.filteredRecords
+                        .filter((record) => record.mainType === '請假')
+                        .reduce((sum, record) => sum + toFiniteNumber(record.hours), 0)
+                };
+            },
+            onSelectMonth: (ym) => {
+                const filterMonth = document.getElementById('filterMonth');
+                if (![...filterMonth.options].some((option) => option.value === ym)) {
+                    buildMonthDropdown();
+                }
+                filterMonth.value = ym;
+                onMonthChange();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
         syncQuickAddUI();
         if (typeof QuickSoundModule !== 'undefined') QuickSoundModule.refreshStatus();
     }
@@ -255,6 +289,7 @@
             monthlyConfigs,
             records,
             incentiveConfig,
+            cumulConfig: CumulativeSalaryModule.exportConfig(),
             media,
             proMode: isProMode(),
             darkMode: isDarkMode(),
@@ -293,7 +328,9 @@
             }
             cancelScheduledSave();
             const media = normalized.media;
+            const cumulConfig = normalized.cumulConfig;
             delete normalized.media;
+            delete normalized.cumulConfig;
             if (!safeLocalStorageSet(STORAGE_KEY, JSON.stringify(normalized), true)) return;
             let mediaWarning = false;
             if (media?.avatar) {
@@ -304,6 +341,7 @@
                 try { await QuickSoundModule.importBackup(media.quickSound); }
                 catch (err) { console.warn('Quick sound restore failed:', err); mediaWarning = true; }
             }
+            if (cumulConfig) CumulativeSalaryModule.importConfig(cumulConfig);
             if (typeof raw.proMode === 'boolean') {
                 safeLocalStorageSet(PRO_STORAGE_KEY, raw.proMode ? '1' : '0');
             }
@@ -405,6 +443,7 @@
         localStorage.removeItem(PRO_REVEALED_KEY);
         localStorage.removeItem('profile_user_name');
         localStorage.removeItem('salaryAppLang');
+        CumulativeSalaryModule.clearConfig();
         try { await ProfileAvatarModule.clearAll(); } catch (err) {}
         try { await QuickSoundModule.clearAll(); } catch (err) {}
         location.reload();
@@ -1670,6 +1709,7 @@
             document.getElementById('dashFinal').textContent = `$ ${salary.toLocaleString('en-US')}`;
 
             renderTrendChart(selectedMonth, stats);
+            CumulativeSalaryModule.refresh();
             renderIncentiveBonusSection(selectedMonth);
             updateQuickAddPreview();
         } catch (err) {
