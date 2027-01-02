@@ -3689,9 +3689,10 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.30);
         }
 
-        /* 2. 「較上月」膠囊位於凹陷卡片內，改為浮起，不再凹陷疊凹陷 */
+        /* 2. 「較上月」小區塊位於凹陷卡片內，改為浮起的圓角長方形 */
         .trend-indicator-sub {
             border: 1px solid rgba(255, 255, 255, 0.88);
+            border-radius: 16px;
             box-shadow: var(--soft-shadow-xs);
         }
         .trend-indicator-sub.up {
@@ -3822,19 +3823,13 @@
             white-space: nowrap;
         }
         .cumul-chevron {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            border: 1px solid rgba(255, 255, 255, 0.88);
-            border-radius: 50%;
-            background: linear-gradient(145deg, #ffffff, #eef1f6);
-            color: var(--soft-accent);
-            box-shadow: var(--soft-shadow-xs);
-            transition: transform 0.25s ease;
+            width: 34px;
+            height: 34px;
+            font-size: 16px;
+            transform: rotate(-90deg);
+            transition: transform 0.3s ease;
         }
-        .cumul-card.is-open .cumul-chevron { transform: rotate(180deg); }
+        .cumul-card.is-open .cumul-chevron { transform: rotate(0deg); }
         .cumul-collapse {
             display: grid;
             grid-template-rows: 0fr;
@@ -4088,7 +4083,6 @@
             color: #ffb08c;
             box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
-        body.pro-mode.dark-mode .cumul-chevron,
         body.pro-mode.dark-mode .cumul-pill,
         body.pro-mode.dark-mode .cumul-metric,
         body.pro-mode.dark-mode .cumul-list-row {
